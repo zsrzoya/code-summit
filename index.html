@@ -99,14 +99,14 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
    </svg></div>
   </div>
  </div>
- <div class="in camps"><div class="tools"><button id="toInst" hidden>Install the app</button><button id="toAcc" hidden>Save my progress</button><button id="toShop">Shop</button><button id="toAch">Achievements</button><button id="toRem">Practice reminder</button><button id="toPrac">Practise old questions</button><button id="toSand">Free play editor</button></div><div id="list"></div></div>
+ <div class="in camps"><div class="tools"><button id="toInst" hidden>Install the app</button><button id="toAcc" hidden>Save my progress</button><button id="toShop">Shop</button><button id="toAch">Achievements</button><button id="toTut">How to play</button><button id="toRem">Practice reminder</button><button id="toPrac">Practise old questions</button><button id="toSand">Free play editor</button></div><div id="list"></div></div>
 </main>
 
 <style>
 #play{max-width:780px;margin:auto;padding:0 max(16px,3vw) 80px}
 .bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;background:var(--bg);padding-block:10px;margin-bottom:14px}
 .bar button{padding-inline:14px}.track{flex:1;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.track i{display:block;height:100%;background:var(--red);border-radius:6px;transition:width .5s}
-#play h1{font-size:clamp(32px,7vw,46px);margin-bottom:4px}#play h2{font-size:25px;margin:34px 0 10px}.sub{color:var(--mute);font-weight:700}
+#th{outline:0}#play h1{font-size:clamp(32px,7vw,46px);margin-bottom:4px}#play h2{font-size:25px;margin:34px 0 10px}.sub{color:var(--mute);font-weight:700}
 pre{margin:0;overflow-x:auto;background:var(--code);color:#e8f3f2;padding:14px 16px;border-radius:14px;font-size:15px;line-height:1.55}
 .res{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);color:var(--ink)}.lab{font-weight:800;font-size:15px;margin:14px 0 6px;color:var(--mute)}
 .c1{color:#8fb0b3}.c2{color:#ffd76b}.c3{color:#ff9d8f}.c4{color:#8fe0c4}
@@ -151,6 +151,8 @@ dialog>svg.slide{animation:slide .9s cubic-bezier(.2,.7,.3,1)}@keyframes slide{0
 .pair{margin-bottom:18px}.pair button{flex:1 1 150px;font-size:18px;min-height:54px}.pair #in1{background:var(--sun);color:#0d2b33;box-shadow:0 4px 0 #b87400}button:disabled{opacity:.55;cursor:default}.small{font-size:15px;color:var(--mute);margin-top:12px}
 .hello{position:relative;padding-top:16px}.hello .scn{padding:22px 22px 150px}.hello .scn .do{position:relative;margin:8px 0 0;max-width:24ch}.hello .hi{position:absolute;left:50%;bottom:22px;height:128px;transform:translateX(-50%);overflow:visible}
 #ef{background:var(--soft);border-radius:18px;padding:16px;margin:0 0 18px}#ef[hidden]{display:none}#ef input:not([type=checkbox]){display:block;width:100%;margin-top:6px;min-height:50px;font:700 17px "Nunito Sans",system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}#ef .tick{display:flex;align-items:center;gap:10px;min-height:44px}#ef .tick input{width:24px;height:24px;accent-color:var(--red)}#ef .pair{margin:0}#ef .pair #in2{background:var(--sun);color:#0d2b33;box-shadow:0 4px 0 #b87400}#ef #fp{justify-self:start;background:var(--bg)}
+.tut{min-height:min(560px,68vh)}.tut h1{margin-bottom:8px}.tut .do{margin-bottom:16px}.tut .pic{border-radius:22px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2));display:flex;justify-content:center;align-items:flex-end;margin-bottom:16px}.tut .pic svg{display:block;overflow:visible}
+.tnav{position:sticky;bottom:0;background:var(--bg);padding:12px 0 max(12px,env(safe-area-inset-bottom));display:flex;gap:10px}.tnav button{flex:1;min-height:54px;font-size:18px}.tl{list-style:none;padding:0;margin:0;display:grid;gap:10px}.tl li{background:var(--soft);border-radius:16px;padding:12px 14px;line-height:1.4}.tl b{display:inline-block;background:var(--red);color:#fff;border-radius:9px;padding:3px 10px;margin-bottom:4px}.tl b.g{background:var(--sun);color:#0d2b33}
 .steps{list-style:none;counter-reset:s;margin:18px 0;padding:0;display:grid;gap:10px}.steps li{counter-increment:s;display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 14px;font-weight:700;font-size:18px;line-height:1.35}.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;font:400 20px/1 "Lilita One",sans-serif}.steps svg{width:34px;height:34px;flex:none;margin-left:auto}
 .set{display:grid;gap:14px;margin:16px 0}.set label{font-weight:800}.set select{display:block;margin-top:6px;width:min(320px,100%);min-height:50px;font:700 18px "Nunito Sans",system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}
 a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none;background:var(--soft);color:var(--ink)}a.btn.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f171d}
@@ -164,7 +166,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.8';
+window.VERSION='2026-12-28.10';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -201,7 +203,7 @@ function merge(was){
   if((+was.streak||0)>S.streak||!S.last){S.streak=+was.streak||0;S.last=String(was.last||'')}
   if(!S.look&&was.look?.jacket)S.look={...was.look};
   for(const k in was.owned||{})if(PRICE[k])S.owned[k]=1;for(const a of ACH)if(was.ach?.[a[0]])S.ach[a[0]]=1;
-  for(const k of ['clean','quiz','prac','free','best','style'])S.st[k]=Math.max(+was.st?.[k]||0,S.st[k]||0);
+  for(const k of ['clean','quiz','prac','free','best','style','tut'])S.st[k]=Math.max(+was.st?.[k]||0,S.st[k]||0);
   S.bonus=Math.max(+was.bonus||0,S.bonus||0);if(!S.name&&was.name)S.name=String(was.name).slice(0,14);
 }
 async function link(){try{
@@ -474,6 +476,7 @@ const ACH=[
  ['yeti1','Yeti friend','Get past your first yeti',30,1,()=>L.filter((l,i)=>l.boss&&S.done[i]).length],['yeti5','Yeti whisperer','Get past 5 yetis',100,5,()=>L.filter((l,i)=>l.boss&&S.done[i]).length],
  ['loop','Loop master','Finish The rope ladder',50,6,camp(3)],['tool','Toolmaker','Finish The tool shed',50,6,camp(4)],['web','Page builder','Finish The lookout',70,6,camp(6)],['bug','Bug hunter','Finish The workshop',70,6,camp(7)],['ice','Ice climber','Finish The ice wall',100,6,camp(9)],['top','King of the mountain','Finish all 66 levels',500,66,cnt],
  ['s3','Three in a row','Finish a level 3 days in a row',50,3,stat('best')],['s7','A whole week','Finish a level 7 days in a row',120,7,stat('best')],['s30','Unstoppable','Finish a level 30 days in a row',400,30,stat('best')],
+ ['tut','Ready to climb','Finish the tutorial',20,1,stat('tut')],
  ['prac','Good memory','Finish 5 practice rounds',50,5,stat('prac')],['free','Experimenter','Run your own code 5 times in free play',30,5,stat('free')],
  ['style','New look','Change your character',20,1,stat('style')],['buy1','First purchase','Buy something in the shop',20,1,()=>Object.keys(S.owned).length],['buy8','Collector','Own 8 things from the shop',100,8,()=>Object.keys(S.owned).length]];
 const award=()=>{S.st.best=Math.max(S.st.best||0,streak());const got=ACH.filter(a=>!S.ach[a[0]]&&a[5]()>=a[4]);got.forEach(a=>S.ach[a[0]]=1);if(got.length){keep();push();$('pts').textContent=coins().toLocaleString()}return got};
@@ -498,7 +501,7 @@ function shop(){
 const PARTS=[['skin','Skin'],['hair','Hair'],['hairc','Hair colour'],['hat','Hat'],['hatc','Hat colour'],['jacket','Jacket'],['bag','Backpack'],['eyes','Glasses and goggles'],['gear','In your hand'],['ride','On your feet'],['ridec','Board and ski colour'],['pet','Pet'],['sky','Sky']];
 function character(){
   const fresh=!Object.keys(S.done).length;S.look=look();keep();
-  P.innerHTML=bar(100,'My character')+'<div class="stage"><svg id="me" viewBox="-50 -30 140 114" role="img" aria-label="Your character"></svg></div><h1>Make your climber</h1><p class="do">Tap anything below to change your character.</p><div class="acts"><button class="go" id="ok">'+(fresh?'Start level 1':'Done')+'</button><button id="rnd">Surprise me</button><button id="gs">Shop</button></div><h2 class="k"><label for="nm">Name</label></h2><input id="nm" maxlength="14" autocomplete="off" placeholder="Type a name">'+PARTS.map(([k,n])=>'<h2 class="k">'+n+'</h2><div class="pick" data-k="'+k+'"></div>').join('');
+  P.innerHTML=bar(100,'My character')+'<div class="stage"><svg id="me" viewBox="-50 -30 140 114" role="img" aria-label="Your character"></svg></div><h1>Make your climber</h1><p class="do">Tap anything below to change your character.</p><div class="acts"><button class="go" id="ok">'+(fresh?(S.st.tut?'Start level 1':'Next: how to play'):'Done')+'</button><button id="rnd">Surprise me</button><button id="gs">Shop</button></div><h2 class="k"><label for="nm">Name</label></h2><input id="nm" maxlength="14" autocomplete="off" placeholder="Type a name">'+PARTS.map(([k,n])=>'<h2 class="k">'+n+'</h2><div class="pick" data-k="'+k+'"></div>').join('');
   const draw=()=>{const o=look();dress();const m=$('me');m.innerHTML=kid(o);m.classList.remove('pop');void m.getBoundingClientRect();m.classList.add('pop');
     P.querySelectorAll('.pick').forEach(box=>{const k=box.dataset.k,T=TABLE[k],sw=T===COL||T===SKIN||T===HAIR,had=box.contains(document.activeElement)&&document.activeElement.dataset.v;
       box.innerHTML=Object.entries(T).filter(([v,x])=>!Array.isArray(x)||!x[2]||has(k,v)).map(([v,x])=>{const on=' data-v="'+v+'" aria-pressed="'+(o[k]===v)+'"';if(sw)return '<button class="sw"'+on+' aria-label="'+v+'" style="background:'+x+'"></button>';
@@ -507,7 +510,7 @@ function character(){
   P.querySelectorAll('.pick').forEach(box=>box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.look={...look(),[box.dataset.k]:b.dataset.v};S.st.style=1;keep();push();beep(660);draw();tell(award())});
   $('rnd').onclick=()=>{const o={};for(const k in TABLE){const a=Object.entries(TABLE[k]).filter(([v])=>has(k,v));o[k]=a[Math.floor(Math.random()*a.length)][0]}S.look=o;S.st.style=1;keep();push();beep(523,784);draw();tell(award())};$('gs').onclick=()=>go('shop');
   $('nm').value=S.name||'';$('nm').oninput=e=>{S.name=e.target.value.trim();keep();push()};
-  $('ok').onclick=()=>go(fresh?'level-1':'');$('back').onclick=()=>go('');
+  $('ok').onclick=()=>go(fresh?(S.st.tut?'level-1':'tutorial'):'');$('back').onclick=()=>go('');
 }
 
 /* home */
@@ -535,7 +538,7 @@ function home(){
 const go=h=>{if(location.hash==='#'+h||(!h&&!location.hash))route();else location.hash=h};
 $('list').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go('level-'+(+b.dataset.l+1))};
 $('flags').onclick=e=>{const b=e.target.closest('[data-c]');if(b)$('camp-'+(+b.dataset.c+1)).scrollIntoView({behavior:'smooth'})};
-$('toAcc').onclick=()=>{note='';go('account')};$('toRem').onclick=()=>go('reminder');$('toInst').onclick=()=>go('install');$('toShop').onclick=()=>go('shop');$('toAch').onclick=()=>go('achievements');$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
+$('toAcc').onclick=()=>{note='';go('account')};$('toTut').onclick=()=>go('tutorial');$('toRem').onclick=()=>go('reminder');$('toInst').onclick=()=>go('install');$('toShop').onclick=()=>go('shop');$('toAch').onclick=()=>go('achievements');$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
 $('snd').onclick=()=>{S.mute=!S.mute;keep();home();beep(520)};
 
 /* editor */
@@ -621,6 +624,23 @@ function sandbox(){
   const ed=editor($('ed'),'code-free','for (let i = 1; i <= 5; i++) {\n  console.log("*".repeat(i));\n}');$('back').onclick=()=>go('');$('rs').onclick=()=>ed.set('');
   $('chk').onclick=async()=>{const r=await run(ed.get(),[],300);bump('free');tell(award());if($('out'))$('out').innerHTML=result(r.o,r.e)};
 }
+/* a hands-on tour, shown to new players before level 1 */
+function tutorial(){
+  let n=0;const nx=next(),first=!Object.keys(S.done).length&&!S.st.tut;
+  const T=[
+   ['This is your map','Each flag is a camp with 6 levels. Finish levels to climb to the top.',()=>'<div class="pic"><svg viewBox="0 0 600 570" width="100%" style="max-height:44vh" aria-hidden="true">'+$('mt').innerHTML.replace(/ id="([\w-]+)"/g,' id="t-$1"').replace(/(href="|url\()#([\w-]+)/g,'$1#t-$2')+'</svg></div><p>Tap <b>Keep climbing</b> to play your next level. Scroll down on the map to see every level.</p>'],
+   ['First, read the lesson','Every level starts with a short lesson and an example.',()=>'<p class="lab">Example</p><pre>'+paint('console.log("Hello");')+'</pre><p class="lab">Result</p><pre class="res">Hello</pre><p style="margin-top:14px">The dark box is code. The light box shows what the code does. You do not need to learn it by heart.</p>'],
+   ['Then answer a question','Try this one. Tap the answer you think is right.',()=>'<div id="qz"></div><p style="margin-top:14px">You can try as many times as you like. A wrong answer never costs you anything.</p>',()=>quiz($('qz'),['How many levels does each camp have?','6','2','100','Each camp has 6 levels, and the last one is a yeti level.'],4,()=>{})],
+   ['The yellow box is your task','Do what it says. The blue words are the important parts.',()=>'<div class="job"><svg viewBox="0 0 60 84" aria-hidden="true"'+(look().ride==='none'?'':' style="margin:0 22px 0 4px"')+'>'+kid({...look(),pet:'none'})+'</svg><p>Print the text <b class="key">Hello</b>.</p></div><p>Here, you would write code that shows the word Hello. Type blue words exactly as you see them, with the same capital letters.</p>'],
+   ['Write code and run it','Tap Run. Then change the word inside the quotes and run it again.',()=>'<div id="ed"></div><div class="acts"><button class="go" id="trun">Run</button></div><div id="out" aria-live="polite"></div><p style="margin-top:14px">The row of keys has symbols that are hard to find on a phone. Swipe it sideways to see more.</p>',()=>{const e=editor($('ed'),'code-tutorial','console.log("Hello");');$('trun').onclick=async()=>{const x=await run(e.get());if($('out'))$('out').innerHTML=result(x.o,x.e)}}],
+   ['If you get stuck','Mistakes are normal. These buttons are there to help.',()=>'<ul class="tl"><li><b>Run and check</b><br>Tests your code. Green ticks are right, red crosses need another look.</li><li><b class="g">Hint</b><br>Gives you a nudge. It is free, so use it.</li><li><b class="g">Show an answer</b><br>Appears after two tries. You then earn half the coins.</li><li><b class="g">Start over</b><br>Puts the code back to how it was.</li></ul>'],
+   ['Earn coins and have fun','Every level pays coins. Spend them in the shop.',()=>'<div class="pic" style="height:230px"><svg viewBox="-50 -30 140 114" height="200" aria-hidden="true">'+kid({...look(),hat:'wizard',pet:look().pet==='none'?'dog':look().pet,gear:'balloon'})+'</svg></div><ul class="tl"><li><b class="g">Shop</b> Buy hats, pets, skies and more.</li><li><b class="g">My character</b> Change how your climber looks.</li><li><b class="g">Achievements</b> Reach goals for extra coins.</li></ul>'],
+   ['Come back every day','A few minutes a day is the best way to learn.',()=>'<ul class="tl"><li><b class="g">Day streak</b> Finish a level each day to make it grow.</li>'+(CFG?'<li><b class="g">'+(me?'My account':'Create an account')+'</b> '+(me?'You are logged in, so your progress saves by itself.':'Saves your progress, so you can play on any phone.')+'</li><li><b class="g">Practice reminder</b> Your phone can remind you to play.</li>':'')+'<li><b class="g">How to play</b> Find this tour again on the map at any time.</li></ul>']];
+  const end=()=>{S.st.tut=1;S.welcomed=1;keep();push();tell(award());go(first?'level-1':'')};
+  const show=()=>{const t=T[n],last=n===T.length-1;P.innerHTML='<div class="bar"><button id="back">'+(first?'Skip':'Map')+'</button><div class="track" role="img" aria-label="Step '+(n+1)+' of '+T.length+'"><i style="width:'+(n+1)/T.length*100+'%"></i></div><span class="sub">'+(n+1)+' of '+T.length+'</span></div><div class="tut"><h1 tabindex="-1" id="th">'+t[0]+'</h1><p class="do">'+t[1]+'</p>'+t[2]()+'</div><div class="tnav">'+(n?'<button id="tb">Back</button>':'')+'<button class="go" id="tn">'+(last?(first?'Start level 1':'Finish'):'Next')+'</button></div>';
+    t[3]?.();$('back').onclick=()=>{S.welcomed=1;keep();go(first?'level-1':'')};if($('tb'))$('tb').onclick=()=>{n--;show()};$('tn').onclick=()=>{if(last)return end();n++;show()};scrollTo(0,0);if(n)$('th').focus({preventScroll:true})};
+  show();
+}
 function practice(){
   const pool=Object.keys(S.done).filter(k=>L[k]).sort(()=>Math.random()-.5).slice(0,5);let n=0,ok=0,pay=0;
   const show=()=>{
@@ -629,9 +649,9 @@ function practice(){
     $('back').onclick=()=>go('')};show();
 }
 function route(){
-  dress();const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='character'||h==='shop'||h==='achievements'||h==='reminder'||(h==='install'&&!!CFG)||(h==='account'&&!!CFG);
+  dress();const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='tutorial'||h==='character'||h==='shop'||h==='achievements'||h==='reminder'||(h==='install'&&!!CFG)||(h==='account'&&!!CFG);
   if($('win').open)$('win').close();const hi=!on&&h===''&&fresh();$('home').hidden=on||hi;P.hidden=!on&&!hi;if(!on&&!hi)P.innerHTML='';if(hi){home();welcome();scrollTo(0,0);return}
-  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='character')character();else if(h==='shop')shop();else if(h==='account')account();else if(h==='reminder')reminder();else if(h==='install')install();else if(h==='achievements')achievements();else if(on)level(i);else home();
+  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='tutorial')tutorial();else if(h==='character')character();else if(h==='shop')shop();else if(h==='account')account();else if(h==='reminder')reminder();else if(h==='install')install();else if(h==='achievements')achievements();else if(on)level(i);else home();
   if(!h.startsWith('camp-'))scrollTo(0,0);
 }
 addEventListener('hashchange',route);
