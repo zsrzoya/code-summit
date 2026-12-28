@@ -146,6 +146,24 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <dialog id="win"><svg aria-hidden="true"><use id="winp" href="#kid"/></svg><h2 id="wh"></h2><p id="wt"></p><ul id="wa"></ul><div class="acts"><button class="go" id="wn">Next level</button><button id="wm">Back to the map</button></div></dialog>
 
 <div id="toast" role="status" hidden></div>
+<script>
+/* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
+   Change VERSION with every release. */
+window.VERSION='2026-12-28.2';
+{
+  const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
+  const check=async()=>{
+    if(!live||Date.now()-last<60000)return;last=Date.now();
+    try{
+      const t=await (await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(), v=/window\.VERSION='([\w.-]+)'/.exec(t)?.[1];
+      if(!v||v===window.VERSION||new URLSearchParams(location.search).get('v')===v)return;
+      await Promise.all(['./','index.html','lessons.js','config.js'].map(f=>fetch(f,{cache:'reload'}).catch(()=>{})));
+      if(!location.hash||document.getElementById('load'))location.replace(location.pathname+'?v='+v+location.hash);
+    }catch{}
+  };
+  check();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!location.hash)check()});
+}
+</script>
 <script src="config.js"></script>
 <script src="lessons.js"></script>
 <script>
