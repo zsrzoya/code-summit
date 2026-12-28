@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each player can reach only their own saved progress.
+    match /players/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(
+          ['done', 'last', 'streak', 'look', 'name', 'owned', 'ach', 'st', 'bonus'])
+        && request.resource.data.done.size() <= 200
+        && request.resource.data.owned.size() <= 200
+        && request.resource.data.ach.size() <= 200
+        && request.resource.data.look.size() <= 40
+        && request.resource.data.st.size() <= 40
+        && request.resource.data.name.size() <= 14
+        && request.resource.data.last.size() <= 20;
+    }
+  }
+}

@@ -54,7 +54,7 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
 #mt .camp{cursor:pointer}
 @media(min-width:860px){.hero .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:24px}}
 .camps{padding-block:30px 60px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}.tools button{background:#fff2;color:#fff;flex:1 1 150px}#toShop,#toAch{background:var(--sun);color:#0d2b33}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}.tools button{background:#fff2;color:#fff;flex:1 1 150px}#toAcc{flex-basis:100%;background:#fff;color:#0d2b33}#toShop,#toAch{background:var(--sun);color:#0d2b33}
 .camps section{padding-block:24px 6px}.camps h2{font-size:28px;color:var(--sun)}
 .camps section>p{margin:4px 0 14px;color:#d5e8e8}
 .lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
@@ -88,7 +88,7 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
    </svg></div>
   </div>
  </div>
- <div class="in camps"><div class="tools"><button id="toShop">Shop</button><button id="toAch">Achievements</button><button id="toPrac">Practise old questions</button><button id="toSand">Free play editor</button></div><div id="list"></div></div>
+ <div class="in camps"><div class="tools"><button id="toAcc" hidden>Save my progress</button><button id="toShop">Shop</button><button id="toAch">Achievements</button><button id="toPrac">Practise old questions</button><button id="toSand">Free play editor</button></div><div id="list"></div></div>
 </main>
 
 <style>
@@ -143,6 +143,7 @@ dialog>svg.slide{animation:slide .9s cubic-bezier(.2,.7,.3,1)}@keyframes slide{0
 <dialog id="win"><svg aria-hidden="true"><use id="winp" href="#kid"/></svg><h2 id="wh"></h2><p id="wt"></p><ul id="wa"></ul><div class="acts"><button class="go" id="wn">Next level</button><button id="wm">Back to the map</button></div></dialog>
 
 <div id="toast" role="status" hidden></div>
+<script src="config.js"></script>
 <script src="lessons.js"></script>
 <script>
 {
@@ -156,18 +157,63 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const day=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const streak=()=>{const y=new Date();y.setDate(y.getDate()-1);return S.last===day()||S.last===day(y)?S.streak:0};
-function push(){if(!cloud)return;clearTimeout(timer);timer=setTimeout(async()=>{if(cloud.busy)return push();cloud.busy=1;try{await cloud.ref.set({done:{...S.done},last:S.last,streak:S.streak,look:{...(S.look||{})},name:S.name||'',owned:{...S.owned},ach:{...S.ach},st:{...S.st},bonus:S.bonus})}catch{}cloud.busy=0},600)}
+const pack=()=>({done:{...S.done},last:S.last,streak:S.streak,look:{...(S.look||{})},name:S.name||'',owned:{...S.owned},ach:{...S.ach},st:{...S.st},bonus:S.bonus||0});
+function push(){if(!cloud)return;clearTimeout(timer);timer=setTimeout(async()=>{if(!cloud)return;if(cloud.busy)return push();const c=cloud;c.busy=1;try{await c.ref.set(pack());c.bad=false}catch{c.bad=true}c.busy=0},600)}
+/* adds saved progress to what is on this device, never taking anything away */
+function merge(was){
+  for(const k in was.done||{})if(+k>=0&&+k<N)S.done[k]=Math.max(+was.done[k]||1,S.done[k]||0);
+  if((+was.streak||0)>S.streak||!S.last){S.streak=+was.streak||0;S.last=String(was.last||'')}
+  if(!S.look&&was.look?.jacket)S.look={...was.look};
+  for(const k in was.owned||{})if(PRICE[k])S.owned[k]=1;for(const a of ACH)if(was.ach?.[a[0]])S.ach[a[0]]=1;
+  for(const k of ['clean','quiz','prac','free','best','style'])S.st[k]=Math.max(+was.st?.[k]||0,S.st[k]||0);
+  S.bonus=Math.max(+was.bonus||0,S.bonus||0);if(!S.name&&was.name)S.name=String(was.name).slice(0,14);
+}
 async function link(){try{
   const user=await window.claude?.use?.('user'), db=await window.claude?.use?.('db'); if(!user||!db)return;
   const id=await user.id(); if(!id)return;
   const ref=db.doc('data/users/'+id+'/progress'), snap=await ref.get();
   if(!snap.exists&&snap.metadata?.fromCache)return;
   const was=snap.exists?snap.data():{}, n=Object.keys(was.done||{}).length;
-  for(const k in was.done||{})if(+k>=0&&+k<N)S.done[k]=Math.max(+was.done[k]||1,S.done[k]||0);
-  if((+was.streak||0)>S.streak||!S.last){S.streak=+was.streak||0;S.last=String(was.last||'')}
-  if(!S.look&&was.look?.jacket){S.look={...was.look};dress()}for(const k in was.owned||{})if(PRICE[k])S.owned[k]=1;for(const a of ACH)if(was.ach?.[a[0]])S.ach[a[0]]=1;for(const k of ['clean','quiz','prac','free','best','style'])S.st[k]=Math.max(+was.st?.[k]||0,S.st[k]||0);S.bonus=Math.max(+was.bonus||0,S.bonus||0);if(!S.name&&was.name)S.name=String(was.name).slice(0,14);
-  cloud={ref};keep();home();tell(award());if(Object.keys(S.done).length>n||!was.st)push();
+  merge(was);cloud={ref};keep();home();tell(award());if(Object.keys(S.done).length>n||!was.st)push();
 }catch{}}
+
+/* Google accounts. Off until config.js holds the settings of a Firebase project. */
+const CFG=window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey?window.FIREBASE_CONFIG:null, SDK='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
+let F=null,me=null,note='';
+const clean=()=>{S={done:{},last:'',streak:0,mute:S.mute,drafts:{},owned:{},ach:{},st:{},bonus:0};keep()};
+const refresh=()=>{home();if(location.hash==='#account')account()};
+function loadAuth(){return F??=(async()=>{
+  const [A,U,D]=await Promise.all([import(SDK+'app.js'),import(SDK+'auth.js'),import(SDK+'firestore-lite.js')]);
+  const app=A.initializeApp(CFG),auth=U.getAuth(app),db=D.getFirestore(app);
+  U.onAuthStateChanged(auth,u=>attach(u,D,db));
+  await auth.authStateReady();return {U,D,auth,db}
+})().catch(e=>{F=null;throw e})}
+async function attach(u,D,db){
+  me=u;if(!u){cloud=null;return refresh()}
+  if(S.uid&&S.uid!==u.uid)clean();
+  const ref=D.doc(db,'players',u.uid);
+  try{const snap=await D.getDoc(ref);if(me!==u)return;if(snap.exists())merge(snap.data());S.uid=u.uid;keep();
+    cloud={ref:{set:o=>D.setDoc(ref,o,{merge:true}),del:()=>D.deleteDoc(ref)}};note='';tell(award());push()}
+  catch{if(me!==u)return;cloud=null;note='You are signed in, but your saved progress could not be reached. Check your internet, then open this page again.'}
+  refresh();
+}
+const why=e=>({'auth/popup-closed-by-user':'The Google window was closed before you finished. Try again when you are ready.','auth/cancelled-popup-request':'','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then try again.','auth/network-request-failed':'There is no internet connection. Try again in a moment.','auth/unauthorized-domain':'This web address has not been added in Firebase yet.'}[e?.code]??'Sign-in did not work here. If you opened the game from your Home Screen, open it in Safari or Chrome and try there.');
+function account(){
+  const n=Object.keys(S.done).length;
+  P.innerHTML=bar(100,'Account')+(me?'<h1>You are signed in</h1><p class="do">'+esc(me.email||me.displayName||'Google account')+'</p><p>Your levels, coins, achievements and character are saved to your account. Sign in on any phone or computer to carry on from here.</p><div class="acts"><button class="go" id="out1">Sign out</button><button id="del">Delete my account</button></div>'
+    :'<h1>Save your progress</h1><p class="do">Sign in with your Gmail or any Google account.</p><p>Your levels, coins, achievements and character will be saved, so you can carry on from any phone or computer.'+(n?' The '+n+(n===1?' level':' levels')+' you have finished here will be added to your account.':'')+'</p><div class="acts"><button class="go" id="in1" disabled>Getting ready</button></div>')
+    +'<p id="msg" class="tip do" role="status"'+(note?'':' hidden')+'>'+esc(note)+'</p><h2>What is saved</h2><p>Google shares your name, email address and profile picture link when you sign in. They are used only to sign you in. The game saves your progress and the name you gave your climber. You can delete all of it here at any time.</p><p>The code you type stays on this device. You can also play without an account. Your progress is then kept only in this browser.</p>';
+  const say=t=>{if($('msg')){$('msg').textContent=t;$('msg').hidden=!t}};
+  $('back').onclick=()=>go('');
+  if(!me){const b=$('in1');
+    loadAuth().then(f=>{if(!b.isConnected)return;b.disabled=false;b.textContent='Sign in with Google';b.onclick=async()=>{b.disabled=true;say('');note='';try{const g=new f.U.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});await f.U.signInWithPopup(f.auth,g)}catch(e){say(why(e));b.disabled=false}}}).catch(()=>{if(b.isConnected){b.textContent='Try again';b.disabled=false;b.onclick=()=>account()}say('Sign-in could not load. Check your internet connection.')});
+  }else{
+    $('out1').onclick=async()=>{const b=$('out1');b.disabled=true;try{if(!cloud)throw 0;clearTimeout(timer);await cloud.ref.set(pack());const f=await loadAuth();cloud=null;await f.U.signOut(f.auth);clean();note='You are signed out. Your progress is safe in your account.';refresh()}catch{b.disabled=false;say('Your latest progress could not be saved, so you are still signed in. Check your internet and try again.')}};
+    let sure=false;$('del').onclick=async()=>{const b=$('del');if(!sure){sure=true;b.textContent='Tap again to delete for good';return}b.disabled=true;
+      try{const f=await loadAuth(),u=f.auth.currentUser,ref=f.D.doc(f.db,'players',u.uid);if(Date.now()-new Date(u.metadata.lastSignInTime)>24e4)await f.U.reauthenticateWithPopup(u,new f.U.GoogleAuthProvider());clearTimeout(timer);cloud=null;await f.D.deleteDoc(ref);await f.U.deleteUser(u);delete S.uid;keep();note='Your account and its saved progress are deleted. What you did on this device is still here.';refresh()}
+      catch(e){b.disabled=false;sure=false;b.textContent='Delete my account';say(why(e)||'That did not work. Please try again.')}};
+  }
+}
 
 let ac;const beep=(...f)=>{if(S.mute)return;try{ac??=new AudioContext();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch{}};
 
@@ -382,6 +428,7 @@ function home(){
   dress();const sc=SC[now()];if($('wx').dataset.c!==String(now())){$('wx').dataset.c=now();$('wx').innerHTML=WX[sc[6]]();$('cel').innerHTML=CEL[sc[5]];$('deco').innerHTML=DECO[sc[7]]()}
   const nx=next(),me=S.name?S.name+', ':'',at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
   $('alt').textContent=(cnt*100).toLocaleString();$('pts').textContent=coins().toLocaleString();$('str').textContent=streak();
+  $('toAcc').hidden=!CFG;$('toAcc').textContent=me?'My account':'Save my progress with Google';
   $('snd').textContent=S.mute?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!S.mute);
   $('next').textContent=nx<0?'You climbed all 6,600 metres. Any level is open to replay.':cnt?(me?me+'your next level is ':'Your next level is ')+l.t+', at '+CAMPS[l.ci].n+'.':'Learn to code from nothing. Climb 11 camps, one small level at a time.';
   $('start').textContent=nx<0?'Replay the last ridge':cnt?'Keep climbing':'Start climbing';
@@ -393,7 +440,7 @@ function home(){
 const go=h=>{if(location.hash==='#'+h||(!h&&!location.hash))route();else location.hash=h};
 $('list').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go('level-'+(+b.dataset.l+1))};
 $('flags').onclick=e=>{const b=e.target.closest('[data-c]');if(b)$('camp-'+(+b.dataset.c+1)).scrollIntoView({behavior:'smooth'})};
-$('toShop').onclick=()=>go('shop');$('toAch').onclick=()=>go('achievements');$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
+$('toAcc').onclick=()=>{note='';go('account')};$('toShop').onclick=()=>go('shop');$('toAch').onclick=()=>go('achievements');$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
 $('snd').onclick=()=>{S.mute=!S.mute;keep();home();beep(520)};
 
 /* editor */
@@ -487,13 +534,13 @@ function practice(){
     $('back').onclick=()=>go('')};show();
 }
 function route(){
-  dress();const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='character'||h==='shop'||h==='achievements';
+  dress();const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='character'||h==='shop'||h==='achievements'||(h==='account'&&!!CFG);
   if($('win').open)$('win').close();$('home').hidden=on;P.hidden=!on;if(!on)P.innerHTML='';
-  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='character')character();else if(h==='shop')shop();else if(h==='achievements')achievements();else if(on)level(i);else home();
+  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='character')character();else if(h==='shop')shop();else if(h==='account')account();else if(h==='achievements')achievements();else if(on)level(i);else home();
   if(!h.startsWith('camp-'))scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-const boot=d=>{if(d&&d.done){Object.assign(S,d);keep()}route();link();
+const boot=d=>{if(d&&d.done){Object.assign(S,d);keep()}route();if(CFG){if(S.uid)loadAuth().catch(()=>{})}else link();
   $('lb').style.width='70%';Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,2500))]).then(()=>{$('lb').style.width='100%';setTimeout(()=>{$('load').classList.add('off');setTimeout(()=>{$('load').remove();tell(award())},400)},Math.max(300,1700-(performance.now()-window.__t0)))})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
 hot?.ready?hot.ready(boot):boot(hot?.data);
