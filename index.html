@@ -153,7 +153,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.6';
+window.VERSION='2026-12-28.7';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -168,7 +168,7 @@ window.VERSION='2026-12-28.6';
   check();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!location.hash)check()});
 }
 </script>
-<script src="config.js"></script>
+<script src="config.js?v=7"></script>
 <script src="lessons.js?v=4"></script>
 <script>
 {

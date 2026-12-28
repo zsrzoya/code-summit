@@ -12,4 +12,4 @@ window.FIREBASE_CONFIG = {
 
 // Lets people use any email and a password as well as Google.
 // Turn this on only after enabling Email/Password in Firebase, under Authentication, Sign-in method.
-window.EMAIL_LOGIN = false;
+window.EMAIL_LOGIN = true;
