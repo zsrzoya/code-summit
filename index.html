@@ -137,6 +137,8 @@ dialog>svg.slide{animation:slide .9s cubic-bezier(.2,.7,.3,1)}@keyframes slide{0
 .buy{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);border-radius:0 0 22px 22px;padding:10px 14px;min-height:70px}.buy p{margin:0;font-weight:800;line-height:1.3}
 .ach{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}.ach li{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 14px}.ach svg{width:52px;height:62px;flex:none}.ach div{flex:1}.ach b{font:400 20px/1.15 "Lilita One",sans-serif}.ach p{margin:2px 0 0;font-size:15px;line-height:1.35}.ach .off svg{filter:grayscale(1);opacity:.4}.ach .pg{height:9px;border-radius:5px;background:light-dark(#0d2b3326,#ffffff26);margin-top:7px;overflow:hidden}.ach .pg i{display:block;height:100%;background:var(--red)}
 .nudge{display:block;background:#fff;color:#0d2b33;border-radius:12px;padding:10px 14px;font-weight:800;margin:0 0 14px;max-width:34ch}
+.pair{margin-bottom:18px}.pair button{flex:1 1 150px;font-size:18px;min-height:54px}.pair #in1{background:var(--sun);color:#0d2b33;box-shadow:0 4px 0 #b87400}button:disabled{opacity:.55;cursor:default}.small{font-size:15px;color:var(--mute);margin-top:12px}
+.hello{position:relative;padding-top:16px}.hello .scn{padding:22px 22px 150px}.hello .scn .do{position:relative;margin:8px 0 0;max-width:24ch}.hello .hi{position:absolute;left:50%;bottom:22px;height:128px;transform:translateX(-50%);overflow:visible}
 .steps{list-style:none;counter-reset:s;margin:18px 0;padding:0;display:grid;gap:10px}.steps li{counter-increment:s;display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 14px;font-weight:700;font-size:18px;line-height:1.35}.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;font:400 20px/1 "Lilita One",sans-serif}.steps svg{width:34px;height:34px;flex:none;margin-left:auto}
 .set{display:grid;gap:14px;margin:16px 0}.set label{font-weight:800}.set select{display:block;margin-top:6px;width:min(320px,100%);min-height:50px;font:700 18px "Nunito Sans",system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}
 a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none;background:var(--soft);color:var(--ink)}a.btn.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f171d}
@@ -150,7 +152,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.4';
+window.VERSION='2026-12-28.5';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -201,9 +203,10 @@ async function link(){try{
 
 /* Google accounts. Off until config.js holds the settings of a Firebase project. */
 const CFG=window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey?window.FIREBASE_CONFIG:null, SDK='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
-let F=null,me=null,note='';
-const clean=()=>{S={done:{},last:'',streak:0,mute:S.mute,drafts:{},owned:{},ach:{},st:{},bonus:0};keep()};
-const refresh=()=>{home();if(location.hash==='#account')account()};
+let F=null,me=null,note='',want='';
+const fresh=()=>!!CFG&&!S.welcomed&&!S.uid&&!S.look&&!Object.keys(S.done).length;
+const clean=()=>{S={done:{},last:'',streak:0,mute:S.mute,welcomed:S.welcomed,drafts:{},owned:{},ach:{},st:{},bonus:0};keep()};
+const refresh=()=>{home();if(location.hash==='#account')account();else if(!location.hash&&$('home').hidden&&!fresh())route()};
 function loadAuth(){return F??=(async()=>{
   const [A,U,D]=await Promise.all([import(SDK+'app.js'),import(SDK+'auth.js'),import(SDK+'firestore-lite.js')]);
   const app=A.initializeApp(CFG),auth=U.getAuth(app),db=D.getFirestore(app);
@@ -211,12 +214,12 @@ function loadAuth(){return F??=(async()=>{
   await auth.authStateReady();return {U,D,auth,db}
 })().catch(e=>{F=null;throw e})}
 async function attach(u,D,db){
-  me=u;if(!u){cloud=null;return refresh()}
+  me=u;const how=want;want='';if(!u){cloud=null;return refresh()}
   if(S.uid&&S.uid!==u.uid)clean();
   const ref=D.doc(db,'players',u.uid);
   try{const snap=await D.getDoc(ref);if(me!==u)return;if(snap.exists())merge(snap.data());S.uid=u.uid;keep();
-    cloud={ref:{set:o=>D.setDoc(ref,o,{merge:true}),del:()=>D.deleteDoc(ref)}};note='';tell(award());push()}
-  catch{if(me!==u)return;cloud=null;note='You are signed in, but your saved progress could not be reached. Check your internet, then open this page again.'}
+    cloud={ref:{set:o=>D.setDoc(ref,o,{merge:true}),del:()=>D.deleteDoc(ref)}};const old=snap.exists();note=how==='new'?(old?'You already have an account, so you are logged in. Welcome back!':'Your account is ready. Your progress now saves by itself.'):how==='in'?(old?'Welcome back! Your progress is here.':'There was no account for this email yet, so one was made for you.'):'';tell(award());push()}
+  catch{if(me!==u)return;cloud=null;note='You are logged in, but your saved progress could not be reached. Check your internet, then open this page again.'}
   refresh();
 }
 const why=e=>({'auth/popup-closed-by-user':'The Google window was closed before you finished. Try again when you are ready.','auth/cancelled-popup-request':'','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then try again.','auth/network-request-failed':'There is no internet connection. Try again in a moment.','auth/unauthorized-domain':'This web address has not been added in Firebase yet.'}[e?.code]??'Sign-in did not work here. If you opened the game from your Home Screen, open it in Safari or Chrome and try there.');
@@ -234,7 +237,7 @@ function install(done){
   else if(IOS)body='<h1>Install on your '+(/iPhone|iPod/.test(UA)?'iPhone':'iPad')+'</h1><p class="do">Follow these steps in this browser.</p>'+ol([['Tap the <b>Share</b> button. If you do not see it, tap <b>...</b> first',share],['Scroll down and tap <b>Add to Home Screen</b>',plus],['Leave <b>Open as Web App</b> on, if you see it'],['Tap <b>Add</b>']]);
   else if(DROID)body='<h1>Install on your phone</h1><p class="do">These steps work in Chrome.</p>'+ol([['Tap the <b>three dots</b> at the top right',vdots],['Tap <b>Add to Home screen</b> or <b>Install app</b>',plus],['Tap <b>Install</b> or <b>Add</b>']]);
   else body='<h1>Install the app</h1><p class="do">It works best on a phone. Send yourself the link and open it there.</p><p>On a computer, Chrome and Edge show a small install button at the right end of the address bar.</p>';
-  P.innerHTML=bar(100,'Install')+body+(!done&&!APP()&&!INAPP?'<h2>Keep your progress</h2><p>The app can start with its own fresh save. Sign in with Google here and in the app, and your levels and coins will follow you.</p>':'')+'<h2>Share the game</h2><div class="acts">'+(navigator.share&&!INAPP?'<button class="go" id="shr">Share with a friend</button>':'')+'<button id="cpy">Copy the link</button></div><p id="msg" class="tip do" role="status" hidden></p>';
+  P.innerHTML=bar(100,'Install')+body+(!done&&!APP()&&!INAPP?'<h2>Keep your progress</h2><p>The app can start with its own fresh save. Log in here and in the app, and your levels and coins will follow you.</p>':'')+'<h2>Share the game</h2><div class="acts">'+(navigator.share&&!INAPP?'<button class="go" id="shr">Share with a friend</button>':'')+'<button id="cpy">Copy the link</button></div><p id="msg" class="tip do" role="status" hidden></p>';
   const say=t=>{$('msg').textContent=t;$('msg').hidden=false};
   $('back').onclick=()=>go('');
   if($('inow'))$('inow').onclick=async()=>{const o=offer;offer=null;try{await o.prompt();const c=await o.userChoice;if(c.outcome!=='accepted'&&location.hash==='#install')install()}catch{install()}};
@@ -252,18 +255,28 @@ function reminder(){
     try{q.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone)}catch{}$('rg').href='https://calendar.google.com/calendar/render?'+q};
   $('rt').onchange=set;$('rk').onchange=set;set();$('back').onclick=()=>go('');
 }
+const PAIR='<div class="acts pair"><button class="go" id="new1" disabled>Create an account</button><button id="in1" disabled>Log in</button></div>';
+function wire(say){
+  const bs=[$('new1'),$('in1')];if(INAPP)say('Google does not allow sign-in inside apps like Instagram. Open the game in Safari or Chrome to create an account or log in.');
+  loadAuth().then(f=>{if(!bs[0].isConnected)return;bs.forEach((b,i)=>{b.disabled=false;b.onclick=async()=>{bs.forEach(x=>x.disabled=true);say('');note='';want=i?'in':'new';
+    try{const g=new f.U.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});await f.U.signInWithPopup(f.auth,g);go('account')}catch(e){want='';if(bs[0].isConnected){say(why(e));bs.forEach(x=>x.disabled=false)}}}})})
+  .catch(()=>{if(!bs[0].isConnected)return;say('Accounts could not load. Check your internet connection, then tap a button to try again.');bs.forEach(b=>{b.disabled=false;b.onclick=()=>{say('');bs.forEach(x=>x.disabled=true);wire(say)}})});
+}
+function welcome(){
+  P.innerHTML='<div class="hello">'+banner(0,'<h1>Welcome to Code Summit</h1><p class="do">Learn to code from nothing by climbing a mountain.</p>')+'<svg class="hi" viewBox="-6 -10 84 100" aria-hidden="true">'+kid(look())+'</svg></div><h2>New here?</h2><p class="do">Create an account to save your levels, coins and character.</p>'+PAIR+'<p id="msg" class="tip do" role="status" hidden></p><p>Both buttons use your Gmail or any Google account, so there is no new password to remember.</p><div class="acts"><button id="guest">Play without an account</button></div><p class="small">You can create an account later. Until then, your progress is kept only on this device.</p>';
+  $('guest').onclick=()=>{S.welcomed=1;keep();go('')};
+  wire(t=>{if($('msg')){$('msg').textContent=t;$('msg').hidden=!t}});
+}
 function account(){
   const n=Object.keys(S.done).length;
-  P.innerHTML=bar(100,'Account')+(me?'<h1>You are signed in</h1><p class="do">'+esc(me.email||me.displayName||'Google account')+'</p><p>Your levels, coins, achievements and character are saved to your account. Sign in on any phone or computer to carry on from here.</p><div class="acts"><button class="go" id="out1">Sign out</button><button id="del">Delete my account</button></div>'
-    :'<h1>Save your progress</h1><p class="do">Sign in with your Gmail or any Google account.</p><p>Your levels, coins, achievements and character will be saved, so you can carry on from any phone or computer.'+(n?' The '+n+(n===1?' level':' levels')+' you have finished here will be added to your account.':'')+'</p><div class="acts"><button class="go" id="in1" disabled>Getting ready</button></div>')
+  P.innerHTML=bar(100,'Account')+(me?'<h1>You are logged in</h1><p class="do">'+esc(me.email||me.displayName||'Google account')+'</p><p>Your levels, coins, achievements and character are saved to your account. Log in on any phone or computer to carry on from here.</p><div class="acts"><button class="go" id="play1">Keep climbing</button><button id="out1">Log out</button><button id="del">Delete my account</button></div>'
+    :'<h1>Create an account or log in</h1><p class="do">Use your Gmail or any Google account.</p><p><strong>New here?</strong> Tap Create an account. <strong>Played before?</strong> Tap Log in.</p><p>Your levels, coins, achievements and character will be saved, so you can carry on from any phone or computer.'+(n?' The '+n+(n===1?' level':' levels')+' you have finished here will be added to your account.':'')+'</p>'+PAIR)
     +'<p id="msg" class="tip do" role="status"'+(note?'':' hidden')+'>'+esc(note)+'</p><h2>What is saved</h2><p>Google shares your name, email address and profile picture link when you sign in. They are used only to sign you in. The game saves your progress and the name you gave your climber. You can delete all of it here at any time.</p><p>The code you type stays on this device. You can also play without an account. Your progress is then kept only in this browser.</p>';
   const say=t=>{if($('msg')){$('msg').textContent=t;$('msg').hidden=!t}};
   $('back').onclick=()=>go('');
-  if(!me&&INAPP)say('Google does not allow sign-in inside apps like Instagram. Open the game in Safari or Chrome to sign in.');
-  if(!me){const b=$('in1');
-    loadAuth().then(f=>{if(!b.isConnected)return;b.disabled=false;b.textContent='Sign in with Google';b.onclick=async()=>{b.disabled=true;say('');note='';try{const g=new f.U.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});await f.U.signInWithPopup(f.auth,g)}catch(e){say(why(e));b.disabled=false}}}).catch(()=>{if(b.isConnected){b.textContent='Try again';b.disabled=false;b.onclick=()=>account()}say('Sign-in could not load. Check your internet connection.')});
+  if(!me){wire(say);
   }else{
-    $('out1').onclick=async()=>{const b=$('out1');b.disabled=true;try{if(!cloud)throw 0;clearTimeout(timer);await cloud.ref.set(pack());const f=await loadAuth();cloud=null;await f.U.signOut(f.auth);clean();note='You are signed out. Your progress is safe in your account.';refresh()}catch{b.disabled=false;say('Your latest progress could not be saved, so you are still signed in. Check your internet and try again.')}};
+    $('play1').onclick=()=>go('');$('out1').onclick=async()=>{const b=$('out1');b.disabled=true;try{if(!cloud)throw 0;clearTimeout(timer);await cloud.ref.set(pack());const f=await loadAuth();cloud=null;await f.U.signOut(f.auth);clean();note='You are logged out. Your progress is safe in your account.';refresh()}catch{b.disabled=false;say('Your latest progress could not be saved, so you are still logged in. Check your internet and try again.')}};
     let sure=false;$('del').onclick=async()=>{const b=$('del');if(!sure){sure=true;b.textContent='Tap again to delete for good';return}b.disabled=true;
       try{const f=await loadAuth(),u=f.auth.currentUser,ref=f.D.doc(f.db,'players',u.uid);if(Date.now()-new Date(u.metadata.lastSignInTime)>24e4)await f.U.reauthenticateWithPopup(u,new f.U.GoogleAuthProvider());clearTimeout(timer);cloud=null;await f.D.deleteDoc(ref);await f.U.deleteUser(u);delete S.uid;keep();note='Your account and its saved progress are deleted. What you did on this device is still here.';refresh()}
       catch(e){b.disabled=false;sure=false;b.textContent='Delete my account';say(why(e)||'That did not work. Please try again.')}};
@@ -483,7 +496,7 @@ function home(){
   dress();const sc=SC[now()];if($('wx').dataset.c!==String(now())){$('wx').dataset.c=now();$('wx').innerHTML=WX[sc[6]]();$('cel').innerHTML=CEL[sc[5]];$('deco').innerHTML=DECO[sc[7]]()}
   const nx=next(),me=S.name?S.name+', ':'',at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
   $('alt').textContent=(cnt*100).toLocaleString();$('pts').textContent=coins().toLocaleString();$('str').textContent=streak();
-  $('toInst').hidden=!CFG;$('toInst').textContent=APP()?'Share the game':'Install the app';$('toAcc').hidden=!CFG;$('toAcc').textContent=me?'My account':'Save my progress with Google';
+  $('toInst').hidden=!CFG;$('toInst').textContent=APP()?'Share the game':'Install the app';$('toAcc').hidden=!CFG;$('toAcc').textContent=me?'My account':'Create an account or log in';
   const late=S.last&&S.last!==day()&&nx>=0;$('nudge').hidden=!late;if(late)$('nudge').textContent=streak()?'You have not climbed yet today. One level keeps your '+streak()+' day streak.':'Welcome back. One level today starts a new streak.';
   $('snd').textContent=S.mute?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!S.mute);
   $('next').textContent=nx<0?'You climbed all 6,600 metres. Any level is open to replay.':cnt?(me?me+'your next level is ':'Your next level is ')+l.t+', at '+CAMPS[l.ci].n+'.':'Learn to code from nothing. Climb 11 camps, one small level at a time.';
@@ -591,7 +604,7 @@ function practice(){
 }
 function route(){
   dress();const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='character'||h==='shop'||h==='achievements'||h==='reminder'||(h==='install'&&!!CFG)||(h==='account'&&!!CFG);
-  if($('win').open)$('win').close();$('home').hidden=on;P.hidden=!on;if(!on)P.innerHTML='';
+  if($('win').open)$('win').close();const hi=!on&&h===''&&fresh();$('home').hidden=on||hi;P.hidden=!on&&!hi;if(!on&&!hi)P.innerHTML='';if(hi){home();welcome();scrollTo(0,0);return}
   if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='character')character();else if(h==='shop')shop();else if(h==='account')account();else if(h==='reminder')reminder();else if(h==='install')install();else if(h==='achievements')achievements();else if(on)level(i);else home();
   if(!h.startsWith('camp-'))scrollTo(0,0);
 }
