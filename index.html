@@ -54,7 +54,7 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
 .hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2) 78%);color:var(--hi,light-dark(#0d2b33,#fff));overflow:hidden}
 .in{position:relative;max-width:1120px;margin:auto;padding-inline:max(5vw,16px)}
 .hud{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding-block:14px 6px;font-weight:800}
-.hud b{font:400 22px/1 "Lilita One",sans-serif}.hud button{margin-left:auto;background:#fff3;color:inherit;min-height:44px}
+.hud b{font:400 22px/1 "Lilita One",sans-serif}.snds{margin-left:auto;display:flex;gap:8px}.hud button{background:#fff3;color:inherit;min-height:44px}
 .hero h1{font-size:clamp(42px,9vw,72px)}.hero .in>div:not(.hud){padding-block:4px 0}
 .hero .acts button:not(.go){background:#fff;color:#0d2b33}
 .hero p{margin:8px 0 14px;font-weight:700;max-width:34ch}
@@ -78,7 +78,7 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
  <div class="hero">
   <svg class="wx" id="wx" viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><svg class="far" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 12 12 22 21 34 9 47 22 60 11 72 20 86 7 100 18V40H0z" fill="var(--far,#e9a94a)"/><path d="M0 32 15 21 30 31 48 23 66 32 82 19 100 29V40H0z" fill="var(--mid,#4f9a92)"/></svg>
   <div class="in">
-   <div class="hud"><span><b id="alt">0</b> m</span><span class="cn"><i class="coin"></i><b id="pts">0</b> coins</span><span><b id="str">0</b> day streak</span><button id="snd" aria-pressed="true">Sound on</button></div>
+   <div class="hud"><span><b id="alt">0</b> m</span><span class="cn"><i class="coin"></i><b id="pts">0</b> coins</span><span><b id="str">0</b> day streak</span><span class="snds"><button class="mus" aria-pressed="true" aria-label="Music"></button><button id="snd" aria-pressed="true">Sound on</button></span></div>
    <div class="cols"><div><h1>Code Summit</h1><p id="next">Learn to code by climbing, one small level at a time.</p><p class="nudge" id="nudge" hidden></p><div class="acts"><button class="go" id="start">Start climbing</button><button id="toMe">My character</button></div></div>
    <svg id="mt" viewBox="0 0 600 570" role="img" aria-label="A mountain with a trail through 11 camps. The climber stands at your current level.">
     <defs>
@@ -154,6 +154,7 @@ dialog>svg.slide{animation:slide .9s cubic-bezier(.2,.7,.3,1)}@keyframes slide{0
 .tut{min-height:min(560px,68vh)}.tut h1{margin-bottom:8px}.tut .do{margin-bottom:16px}.tut .pic{border-radius:22px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2));display:flex;justify-content:center;align-items:flex-end;margin-bottom:16px}.tut .pic svg{display:block;overflow:visible}
 .tnav{position:sticky;bottom:0;background:var(--bg);padding:12px 0 max(12px,env(safe-area-inset-bottom));display:flex;gap:10px}.tnav button{flex:1;min-height:54px;font-size:18px}.tl{list-style:none;padding:0;margin:0;display:grid;gap:10px}.tl li{background:var(--soft);border-radius:16px;padding:12px 14px;line-height:1.4}.tl b{display:inline-block;background:var(--red);color:#fff;border-radius:9px;padding:3px 10px;margin-bottom:4px}.tl b.g{background:var(--sun);color:#0d2b33}
 .tip.out{background:#ffc93c;color:#0d2b33;margin:0 0 16px}.tip.out p{margin-bottom:10px}.tip.out button{background:#fff;color:#0d2b33}
+.mus{display:inline-grid;place-items:center;width:46px;padding:0!important}.mus svg{width:22px;height:22px}.mus[aria-pressed=true] .sl{display:none}.mus[aria-pressed=false]{opacity:.75}
 .steps{list-style:none;counter-reset:s;margin:18px 0;padding:0;display:grid;gap:10px}.steps li{counter-increment:s;display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 14px;font-weight:700;font-size:18px;line-height:1.35}.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;font:400 20px/1 "Lilita One",sans-serif}.steps svg{width:34px;height:34px;flex:none;margin-left:auto}
 .set{display:grid;gap:14px;margin:16px 0}.set label{font-weight:800}.set select{display:block;margin-top:6px;width:min(320px,100%);min-height:50px;font:700 18px "Nunito Sans",system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}
 a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none;background:var(--soft);color:var(--ink)}a.btn.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f171d}
@@ -167,7 +168,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.11';
+window.VERSION='2026-12-28.12';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -220,7 +221,7 @@ async function link(){try{
 const CFG=window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey?window.FIREBASE_CONFIG:null, SDK='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
 let F=null,me=null,note='',want='';
 const fresh=()=>!!CFG&&!S.welcomed&&!S.uid&&!S.look&&!Object.keys(S.done).length;
-const clean=()=>{S={done:{},last:'',streak:0,mute:S.mute,welcomed:S.welcomed,drafts:{},owned:{},ach:{},st:{},bonus:0};keep()};
+const clean=()=>{S={done:{},last:'',streak:0,mute:S.mute,music:S.music,welcomed:S.welcomed,drafts:{},owned:{},ach:{},st:{},bonus:0};keep()};
 const refresh=()=>{home();if(location.hash==='#account')account();else if(!location.hash&&$('home').hidden&&!fresh())route()};
 function loadAuth(){return F??=(async()=>{
   const [A,U,D]=await Promise.all([import(SDK+'app.js'),import(SDK+'auth.js'),import(SDK+'firestore-lite.js')]);
@@ -320,7 +321,45 @@ function account(){
   }
 }
 
-let ac;const beep=(...f)=>{if(S.mute)return;try{ac??=new AudioContext();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch{}};
+/* sound: short effects (S.mute) and background music (S.music), each with its own switch */
+let ac;const audio=()=>{if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}ac=new (window.AudioContext||window.webkitAudioContext)()}if(ac.state!=='running')ac.resume?.().catch?.(()=>{});return ac};
+const beep=(...f)=>{if(S.mute)return;try{const c=audio();f.forEach((h,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.22)})}catch{}};
+const tick=()=>{if(S.mute)return;try{const c=audio(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='triangle';o.frequency.setValueAtTime(1250,t);o.frequency.exponentialRampToValueAtTime(420,t+.045);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.07)}catch{}};
+/*MUSIC*/
+/* an original 8-bar tune, written as scale steps. Each camp has its own key and speed, and layers come and go */
+const MAJ=[0,2,4,5,7,9,11], MOODS=[[60,88],[65,84],[62,84],[57,76],[63,72],[58,68],[57,74],[62,90],[64,74],[65,78],[58,70]];
+const CHORD=[0,4,5,3,3,0,1,4], TUNE=['4-2-454-','4-1-231-','2-0-242-','3-5-310-','5-7-535-','4-2-0-2-','1-3-531-','4-3-1---'];
+const hz=(root,step)=>440*2**((root-69+12*Math.floor(step/7)+MAJ[((step%7)+7)%7])/12);
+function voice(c,out,f,t,len,vol,type,rise){const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.03)}
+function bar8(c,out,t,n,mood){
+  const [root,bpm]=MOODS[mood],e=30/bpm,i=n%8,part=(n>>3)%4,ch=CHORD[i];
+  for(const k of [0,2,4])voice(c,out,hz(root-12,ch+k),t,e*8.6,.045,'triangle',e*1.6);
+  voice(c,out,hz(root-24,ch),t,e*5,.11,'sine',.03);voice(c,out,hz(root-24,ch+(i%2?0:4)),t+e*5,e*3,.07,'sine',.03);
+  [0,2,4,7,4,2,4,2].forEach((k,j)=>{if(part!==3||j%2===0)voice(c,out,hz(root,ch+k),t+e*j,.75,j%4?.032:.045,'triangle',.006)});
+  if(part===1||part===2)[...TUNE[i]].forEach((x,j)=>{if(x!=='-')voice(c,out,hz(root+12,+x),t+e*j,1.100,.05,'sine',.01)});
+  return e*8;
+}
+function mixer(c,to){const m=c.createGain(),lp=c.createBiquadFilter(),d=c.createDelay(1),fb=c.createGain();lp.type='lowpass';lp.frequency.value=2600;d.delayTime.value=.34;fb.gain.value=.26;m.connect(lp);lp.connect(to);lp.connect(d);d.connect(fb);fb.connect(d);fb.connect(to);return m}
+/*END*/
+let mus=null;const musicOn=()=>S.music??!S.mute;
+function music(){
+  const want=musicOn()&&!document.hidden;
+  if(!want){if(mus){clearInterval(mus.id);const g=mus.g,t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>g.disconnect(),700);mus=null}return}
+  if(mus)return;
+  try{const c=audio(),g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(1.3,c.currentTime+2.500);g.connect(c.destination);const m=mixer(c,g);
+    mus={g,n:0,t:c.currentTime+.15};const more=()=>{if(!mus||c.state!=='running')return;if(mus.t<c.currentTime)mus.t=c.currentTime+.1;while(mus.t<c.currentTime+2.500){mus.t+=bar8(c,m,mus.t,mus.n,mood());mus.n++}};more();mus.id=setInterval(more,500)}catch{mus=null}
+}
+const mood=()=>{const m=/^#level-(\d+)$/.exec(location.hash);return m&&L[m[1]-1]?L[m[1]-1].ci:now()};
+const NOTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="sl" d="M3 3 21 21" stroke-width="3"/></svg>';
+const mbtn=()=>'<button class="mus" aria-pressed="'+musicOn()+'" aria-label="Music">'+NOTE+'</button>';
+/* browsers only allow sound after a tap, so the first tap also starts the music */
+document.addEventListener('click',e=>{
+  const b=e.target.closest?.('button,a,.camp,#climber,input[type=checkbox]');
+  if(b&&!b.disabled)tick();
+  if(e.target.closest?.('.mus')){S.music=!musicOn();keep();document.querySelectorAll('.mus').forEach(x=>x.setAttribute('aria-pressed',musicOn()))}
+  music();
+},true);
+document.addEventListener('visibilitychange',()=>{if(ac){music();if(document.hidden)setTimeout(()=>{if(document.hidden)ac.suspend?.()},500);else{ac.resume?.();music()}}});
 
 /* text helpers */
 const md=s=>s.split(/(`[^`]+`)/).map(p=>/^`[^`]+`$/.test(p)&&p.trim().length>2&&p!=='` `'?'<code>'+esc(p.slice(1,-1))+'</code>':esc(p)).join('');
@@ -498,7 +537,7 @@ function achievements(){
 }
 function shop(){
   let sel=null;const all=PARTS.filter(([k])=>Object.keys(PRICE).some(x=>x.startsWith(k+':')));
-  P.innerHTML='<div class="bar"><button id="back">Map</button><span class="sub" style="flex:1">Shop</span><b><i class="coin"></i><span id="bal"></span> coins</b></div><div class="try"><div class="stage"><svg id="me" viewBox="-50 -30 140 114" role="img" aria-label="Your character trying things on"></svg></div><div class="buy" id="buy" aria-live="polite"></div></div><p class="do">Tap an item to try it on. Then buy it with your coins.</p><p>You earn coins by finishing levels, practising and unlocking achievements. They are only for this game, and no real money is involved.</p>'+all.map(([k,n])=>'<h2 class="k">'+n+'</h2><div class="pick" data-k="'+k+'"></div>').join('');
+  P.innerHTML='<div class="bar"><button id="back">Map</button><span class="sub" style="flex:1">Shop</span><b><i class="coin"></i><span id="bal"></span> coins</b>'+mbtn()+'</div><div class="try"><div class="stage"><svg id="me" viewBox="-50 -30 140 114" role="img" aria-label="Your character trying things on"></svg></div><div class="buy" id="buy" aria-live="polite"></div></div><p class="do">Tap an item to try it on. Then buy it with your coins.</p><p>You earn coins by finishing levels, practising and unlocking achievements. They are only for this game, and no real money is involved.</p>'+all.map(([k,n])=>'<h2 class="k">'+n+'</h2><div class="pick" data-k="'+k+'"></div>').join('');
   const draw=()=>{const o=look(),t=sel?{...o,[sel[0]]:sel[1]}:o;$('me').innerHTML=kid(t);sky(t.sky);$('bal').textContent=coins().toLocaleString();
     if(!sel)$('buy').innerHTML='<p>Pick something to try on.</p>';
     else{const [k,v]=sel,x=TABLE[k][v],own=has(k,v),short=x[2]-coins(),on=o[k]===v;$('buy').innerHTML='<p>'+x[0]+'<br>'+(own?(on?'You are using this now':'You own this'):short>0?'You need '+short+' more coins':x[2]+' coins')+'</p><button class="go" id="b"'+(on||(!own&&short>0)?' hidden':'')+'>'+(own?'Use it':'Buy')+'</button>';
@@ -535,6 +574,7 @@ function home(){
   const nx=next(),me=S.name?S.name+', ':'',at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
   $('alt').textContent=(cnt*100).toLocaleString();$('pts').textContent=coins().toLocaleString();$('str').textContent=streak();
   $('toInst').hidden=!CFG;$('toInst').textContent=APP()?'Share the game':'Install the app';$('toAcc').hidden=!CFG;$('toAcc').textContent=me?'My account':'Create an account or log in';
+  document.querySelectorAll('.hud .mus').forEach(x=>{x.innerHTML=NOTE;x.setAttribute('aria-pressed',musicOn())});
   const late=S.last&&S.last!==day()&&nx>=0;$('nudge').hidden=!late;if(late)$('nudge').textContent=streak()?'You have not climbed yet today. One level keeps your '+streak()+' day streak.':'Welcome back. One level today starts a new streak.';
   $('snd').textContent=S.mute?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!S.mute);
   $('next').textContent=nx<0?'You climbed all 6,600 metres. Any level is open to replay.':cnt?(me?me+'your next level is ':'Your next level is ')+l.t+', at '+CAMPS[l.ci].n+'.':'Learn to code from nothing. Climb 11 camps, one small level at a time.';
@@ -548,7 +588,7 @@ const go=h=>{if(location.hash==='#'+h||(!h&&!location.hash))route();else locatio
 $('list').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go('level-'+(+b.dataset.l+1))};
 $('flags').onclick=e=>{const b=e.target.closest('[data-c]');if(b)$('camp-'+(+b.dataset.c+1)).scrollIntoView({behavior:'smooth'})};
 $('toAcc').onclick=()=>{note='';go('account')};$('toTut').onclick=()=>go('tutorial');$('toRem').onclick=()=>go('reminder');$('toInst').onclick=()=>go('install');$('toShop').onclick=()=>go('shop');$('toAch').onclick=()=>go('achievements');$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
-$('snd').onclick=()=>{S.mute=!S.mute;keep();home();beep(520)};
+$('snd').onclick=()=>{S.mute=!S.mute;keep();home();tick()};
 
 /* editor */
 const KEYS=['Indent','(',')','{','}','[',']','"','`','$','=','+','-','*','/','%','<','>','!','&','|','.',',',';',':','#','?'];
@@ -576,7 +616,7 @@ function quiz(box,q,seed,done){
 
 /* a level */
 const P=$('play');
-const bar=(w,label)=>'<div class="bar"><button id="back">Map</button><div class="track" role="img" aria-label="'+label+'"><i id="tr" style="width:'+w+'%"></i></div><span class="sub">'+label+'</span></div>';
+const bar=(w,label)=>'<div class="bar"><button id="back">Map</button><div class="track" role="img" aria-label="'+label+'"><i id="tr" style="width:'+w+'%"></i></div><span class="sub">'+label+'</span>'+mbtn()+'</div>';
 function level(i){
   const l=L[i],c=l.c,o=l.o;let qd=false,td=false,peek=false,tries=0,live=true;
   P.innerHTML=bar(l.li/6*100,(l.li+1)+' of 6')+banner(l.ci,'<h1>'+esc(l.t)+'</h1><p class="sub">'+CAMPS[l.ci].n+', '+(i*100).toLocaleString()+' m</p>')+l.p.map(p=>'<p>'+md(p)+'</p>').join('')+
@@ -646,7 +686,7 @@ function tutorial(){
    ['Earn coins and have fun','Every level pays coins. Spend them in the shop.',()=>'<div class="pic" style="height:230px"><svg viewBox="-50 -30 140 114" height="200" aria-hidden="true">'+kid({...look(),hat:'wizard',pet:look().pet==='none'?'dog':look().pet,gear:'balloon'})+'</svg></div><ul class="tl"><li><b class="g">Shop</b> Buy hats, pets, skies and more.</li><li><b class="g">My character</b> Change how your climber looks.</li><li><b class="g">Achievements</b> Reach goals for extra coins.</li></ul>'],
    ['Come back every day','A few minutes a day is the best way to learn.',()=>'<ul class="tl"><li><b class="g">Day streak</b> Finish a level each day to make it grow.</li>'+(CFG?'<li><b class="g">'+(me?'My account':'Create an account')+'</b> '+(me?'You are logged in, so your progress saves by itself.':'Saves your progress, so you can play on any phone.')+'</li><li><b class="g">Practice reminder</b> Your phone can remind you to play.</li>':'')+'<li><b class="g">How to play</b> Find this tour again on the map at any time.</li></ul>']];
   const end=()=>{S.st.tut=1;S.welcomed=1;keep();push();tell(award());go(first?'level-1':'')};
-  const show=()=>{const t=T[n],last=n===T.length-1;P.innerHTML='<div class="bar"><button id="back">'+(first?'Skip':'Map')+'</button><div class="track" role="img" aria-label="Step '+(n+1)+' of '+T.length+'"><i style="width:'+(n+1)/T.length*100+'%"></i></div><span class="sub">'+(n+1)+' of '+T.length+'</span></div><div class="tut"><h1 tabindex="-1" id="th">'+t[0]+'</h1><p class="do">'+t[1]+'</p>'+t[2]()+'</div><div class="tnav">'+(n?'<button id="tb">Back</button>':'')+'<button class="go" id="tn">'+(last?(first?'Start level 1':'Finish'):'Next')+'</button></div>';
+  const show=()=>{const t=T[n],last=n===T.length-1;P.innerHTML='<div class="bar"><button id="back">'+(first?'Skip':'Map')+'</button><div class="track" role="img" aria-label="Step '+(n+1)+' of '+T.length+'"><i style="width:'+(n+1)/T.length*100+'%"></i></div><span class="sub">'+(n+1)+' of '+T.length+'</span>'+mbtn()+'</div><div class="tut"><h1 tabindex="-1" id="th">'+t[0]+'</h1><p class="do">'+t[1]+'</p>'+t[2]()+'</div><div class="tnav">'+(n?'<button id="tb">Back</button>':'')+'<button class="go" id="tn">'+(last?(first?'Start level 1':'Finish'):'Next')+'</button></div>';
     t[3]?.();$('back').onclick=()=>{S.welcomed=1;keep();go(first?'level-1':'')};if($('tb'))$('tb').onclick=()=>{n--;show()};$('tn').onclick=()=>{if(last)return end();n++;show()};scrollTo(0,0);if(n)$('th').focus({preventScroll:true})};
   show();
 }
