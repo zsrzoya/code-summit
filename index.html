@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code Summit</title>
+<meta name="claude:search" content="A learn-to-code game set on an illustrated mountain. Players climb 11 camps and 66 levels, from printing a first line to algorithms, databases, security and system design. Each level has a short lesson, a quick question and real JavaScript, HTML or CSS to write and run in the page, with yeti boss levels. Also a coding course, tutorial or Duolingo-style programming game with a free-play editor.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lilita+One&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2229);--ink:light-dark(#0d2b33,#eef6f5);--soft:light-dark(#e3f1ee,#15343d);--mute:light-dark(#41616a,#a9c3c6);
+--ground:light-dark(#0d4753,#081c22);--red:#d92f35;--sun:#ffc93c;--good:light-dark(#11704a,#6fdca4);--bad:light-dark(#b3232a,#ff9a96);--code:#0a2730;--sky1:light-dark(#ffc02e,#10244a);--sky2:light-dark(#ffe9a8,#3c6a94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0 0 14px;max-width:66ch}[hidden]{display:none!important}
+button{font:800 16px/1.2 "Nunito Sans",system-ui,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f171d}button.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8f171d}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}code{overflow-wrap:anywhere}
+p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:5px;font-size:.9em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{background:var(--ground);color:#fff}
+.hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2) 78%);color:light-dark(#0d2b33,#fff);overflow:hidden}
+.in{position:relative;max-width:1120px;margin:auto;padding-inline:max(5vw,16px)}
+.hud{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding-block:14px 6px;font-weight:800}
+.hud b{font:400 22px/1 "Lilita One",sans-serif}.hud button{margin-left:auto;background:#fff3;color:inherit;min-height:44px}
+.hero h1{font-size:clamp(42px,9vw,72px)}.hero .in>div:not(.hud){padding-block:4px 0}
+.hero p{margin:8px 0 14px;font-weight:700;max-width:34ch}
+#mt{display:block;width:100%;max-width:680px;margin:0 auto -1px;overflow:visible;position:relative}
+.far{position:absolute;inset:auto 0 0;width:100%;height:46%}
+#climber{transition:transform 1.2s cubic-bezier(.3,.7,.3,1)}
+#climber g{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+#mt .camp{cursor:pointer}
+@media(min-width:860px){.hero .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:24px}}
+.camps{padding-block:30px 60px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:34px}.tools button{background:#fff2;color:#fff;flex:1 1 150px}
+.camps section{padding-block:24px 6px}.camps h2{font-size:28px;color:var(--sun)}
+.camps section>p{margin:4px 0 14px;color:#d5e8e8}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.lv button{display:flex;align-items:center;gap:10px;text-align:left;background:#ffffff1c;color:#fff;min-height:58px;padding:8px 12px;font-size:15px}
+.lv button.no{color:#b9d0d2;background:#ffffff0e}
+.lv button.ok{background:#fff;color:#0d2b33}.lv button.now{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f171d}
+.lv svg{width:26px;height:26px;flex:none}
+</style>
+<main id="home">
+ <div class="hero">
+  <svg class="far" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 12 12 22 21 34 9 47 22 60 11 72 20 86 7 100 18V40H0z" fill="light-dark(#e9a94a,#2c5377)"/><path d="M0 32 15 21 30 31 48 23 66 32 82 19 100 29V40H0z" fill="light-dark(#4f9a92,#1d4560)"/></svg>
+  <div class="in">
+   <div class="hud"><span><b id="alt">0</b> m</span><span><b id="pts">0</b> points</span><span><b id="str">0</b> day streak</span><button id="snd" aria-pressed="true">Sound on</button></div>
+   <div class="cols"><div><h1>Code Summit</h1><p id="next">Learn to code by climbing, one small level at a time.</p><button class="go" id="start">Start climbing</button></div>
+   <svg id="mt" viewBox="0 0 600 570" role="img" aria-label="A mountain with a trail through 11 camps. The climber stands at your current level.">
+    <defs>
+     <linearGradient id="rock" x2="0" y2="1"><stop stop-color="#2b8088"/><stop offset="1" stop-color="#125a66"/></linearGradient>
+     <clipPath id="m"><path id="mp" d="M-30 575 60 440 104 400 150 318 190 280 226 205 262 160 300 74Q318 44 338 76L372 150 410 196 440 262 488 316 520 392 572 446 640 575z"/></clipPath>
+     <symbol id="flag" viewBox="0 0 30 40" overflow="visible"><path d="M4 0V38" stroke="#0a2f38" stroke-width="4" stroke-linecap="round"/><path class="cl" d="M6 2 28 9 6 17z"/></symbol>
+     <symbol id="kid" viewBox="0 0 60 84" overflow="visible"><path d="M24 58 20 78M36 58 42 78" stroke="#23404b" stroke-width="10" stroke-linecap="round"/><path d="M14 80H25M37 80H48" stroke="#5b3218" stroke-width="7" stroke-linecap="round"/><rect x="6" y="28" width="20" height="30" rx="8" fill="#e0912a"/><rect x="6" y="44" width="20" height="14" rx="6" fill="#b86d17"/><rect x="15" y="28" width="30" height="34" rx="12" fill="#d92f35"/><path d="M34 28.500Q45 29 45 40V50Q45 62 34 62z" fill="#a81e25"/><path d="M40 38 54 28" stroke="#d92f35" stroke-width="9" stroke-linecap="round"/><circle cx="55" cy="27" r="5" fill="#0a2f38"/><path d="M57 8 49 60" stroke="#6b4a2b" stroke-width="3.500" stroke-linecap="round"/><path d="M46 9Q58 1 66 13" fill="none" stroke="#dfeaea" stroke-width="5" stroke-linecap="round"/><circle cx="31" cy="17" r="13" fill="#b9764a"/><path d="M17 16Q17 1 31 1T45 15Q31 10 17 16z" fill="#ffc93c"/><path d="M17 16Q31 9 45 15V18Q31 13 17 19z" fill="#d99a10"/><circle cx="34" cy="19" r="2" fill="#1c1410"/><circle cx="41" cy="19" r="2" fill="#1c1410"/><path d="M34 25Q38 28 41 24" fill="none" stroke="#1c1410" stroke-width="2" stroke-linecap="round"/></symbol>
+     <symbol id="yeti" viewBox="0 0 120 120" overflow="visible"><path d="M30 30Q18 22 20 8M90 30Q102 22 100 8" stroke="#c9a46a" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M60 14C88 14 98 36 98 56L112 84 98 86 100 112 80 106 60 114 40 106 20 112 22 86 8 84 22 56C22 36 32 14 60 14z" fill="#f4fbfb"/><path d="M60 14C88 14 98 36 98 56L112 84 98 86 100 112 80 106 72 109C92 80 86 30 60 14z" fill="#bfdde0"/><path d="M36 48Q36 32 60 32T84 48 60 74 36 48z" fill="#5fa8b8"/><circle cx="49" cy="47" r="7" fill="#fff"/><circle cx="71" cy="47" r="7" fill="#fff"/><circle cx="50" cy="48" r="3.500"/><circle cx="70" cy="48" r="3.500"/><path d="M40 38 54 42M80 38 66 42" stroke="#1f4a56" stroke-width="4" stroke-linecap="round"/><path d="M46 60Q60 70 74 60z" fill="#13323a"/><path d="M51 61 54 66 57 62M63 62 66 66 69 61" fill="#fff"/></symbol>
+    </defs>
+    <circle cx="482" cy="96" r="46" fill="light-dark(#fff6d6,#f3efd9)"/><circle cx="500" cy="84" r="40" fill="light-dark(#fff6d600,#1b3560)"/>
+    <use href="#mp" fill="url(#rock)"/>
+    <g clip-path="url(#m)"><path d="M318 40 352 150 330 230 380 330 350 430 420 580H660V40z" fill="#0b4350" opacity=".62"/><path d="M200 40H440V210L404 184 384 216 356 178 334 214 312 172 290 208 262 178 240 206 200 190z" fill="#f7fcfb"/><path d="M318 40 352 150 346 192 356 178 384 216 404 184 440 210V40z" fill="#b7d5da"/><path d="M60 442Q120 420 160 440T250 430L236 446Q160 456 60 460zM430 330Q470 322 520 344L526 358Q470 340 430 342z" fill="#f7fcfb" opacity=".8"/></g>
+    <path d="M-1400 575V528Q-60 540 40 508 100 490 170 516T400 520 640 508Q760 520 2000 528V575z" fill="light-dark(#0d4753,#081c22)"/>
+    <g fill="light-dark(#176a55,#0e3f3a)"><path d="M20 540 42 470 64 540zM54 552 72 496 92 552zM520 540 544 462 568 540zM560 548 578 492 598 548z"/></g>
+    <path id="trail" fill="none" stroke="#ffe9a8" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/><path id="trod" fill="none" stroke="#ffc93c" stroke-width="7" stroke-linecap="round"/>
+    <g id="flags"></g>
+    <g id="climber"><g><use href="#kid" x="-26" y="-72" width="54" height="76"/></g></g>
+   </svg></div>
+  </div>
+ </div>
+ <div class="in camps"><div class="tools"><button id="toPrac">Practise old questions</button><button id="toSand">Free play editor</button></div><div id="list"></div></div>
+</main>
+
+<style>
+#play{max-width:780px;margin:auto;padding:0 max(16px,3vw) 80px}
+.bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;background:var(--bg);padding-block:10px;margin-bottom:14px}
+.bar button{padding-inline:14px}.track{flex:1;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.track i{display:block;height:100%;background:var(--red);border-radius:6px;transition:width .5s}
+#play h1{font-size:clamp(32px,7vw,46px);margin-bottom:4px}#play h2{font-size:25px;margin:34px 0 10px}.sub{color:var(--mute);font-weight:700}
+pre{margin:0;overflow-x:auto;background:var(--code);color:#e8f3f2;padding:14px 16px;border-radius:14px;font-size:15px;line-height:1.55}
+.res{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);color:var(--ink)}.lab{font-weight:800;font-size:15px;margin:14px 0 6px;color:var(--mute)}
+.c1{color:#8fb0b3}.c2{color:#ffd76b}.c3{color:#ff9d8f}.c4{color:#8fe0c4}
+.opt{display:grid;gap:10px;margin-top:12px}.opt button{text-align:left;font-weight:700;border:2px solid transparent;overflow-wrap:anywhere}
+.opt .r{border-color:var(--good);color:var(--good)}.opt .w{border-color:var(--bad);color:var(--bad)}
+.ed{display:grid;background:var(--code);border-radius:14px 14px 0 0;color:#e8f3f2;padding:14px 16px}
+.ed>*{grid-area:1/1;margin:0;padding:0;border:0;border-radius:0;font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:2;letter-spacing:0}
+.ed pre{background:none;overflow:hidden;pointer-events:none;min-height:7.750em;padding-bottom:1.550em}
+.ed textarea{width:100%;height:100%;background:none;color:transparent;caret-color:#fff;resize:none;overflow:hidden;outline:0}.ed:focus-within{box-shadow:0 0 0 3px var(--sun)}
+.keys{display:flex;overflow-x:auto;gap:6px;background:#143b46;padding:8px;border-radius:0 0 14px 14px;margin-bottom:12px}
+.keys button{flex:none;min-width:44px;min-height:44px;padding:0 10px;background:#235460;color:#fff;font:600 17px "JetBrains Mono",monospace}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.chk{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px;font-weight:700}.chk li{display:flex;gap:10px;align-items:flex-start}.chk svg{width:22px;height:22px;flex:none;margin-top:2px}
+.chk .y{color:var(--good)}.chk .n{color:var(--bad)}
+.tip{background:var(--soft);padding:12px 16px;border-radius:14px;margin-top:12px}.tip pre{margin-top:8px}.err{color:var(--bad);font-weight:700}
+.view{contain:paint;background:#fff;color:#111;border:2px solid var(--soft);border-radius:14px;padding:14px;overflow:auto;min-height:60px;margin-top:8px}
+.boss{display:flex;align-items:center;gap:16px;background:light-dark(#0d4753,#14414c);color:#fff;border-radius:18px;padding:14px 18px;margin-top:30px}.boss svg{width:104px;height:104px;flex:none}
+.boss div{flex:1}.boss b{font:400 22px/1.1 "Lilita One",sans-serif}.hp{height:14px;background:#0005;border-radius:7px;margin-top:8px;overflow:hidden}.hp i{display:block;height:100%;background:var(--sun);transition:width .4s}
+.hit{animation:hit .4s}@keyframes hit{25%{transform:translateX(-9px) rotate(-5deg)}75%{transform:translateX(9px) rotate(5deg)}}
+.slot{display:grid;gap:8px;margin-top:10px;min-height:58px;border-radius:14px;background:var(--code);padding:10px}.slot button,.pool button{font:400 15px/1.4 "JetBrains Mono",monospace;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}.slot button{background:#235460;color:#fff}.slot:empty::before{content:"Tap the lines below, first one first";color:#a9c3c6;padding:10px}.pool{display:grid;gap:8px;margin:12px 0}
+dialog{border:0;border-radius:22px;padding:24px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink);text-align:center}dialog::backdrop{background:#04161bcc}
+dialog>svg{width:120px;height:130px;animation:hop .7s 2}@keyframes hop{40%{transform:translateY(-22px)}}dialog h2{font-size:32px;margin:6px 0 8px}dialog p{margin-inline:auto}dialog .acts{justify-content:center}
+</style>
+<main id="play" hidden></main>
+<dialog id="win"><svg aria-hidden="true"><use id="winp" href="#kid"/></svg><h2 id="wh"></h2><p id="wt"></p><div class="acts"><button class="go" id="wn">Next level</button><button id="wm">Back to the map</button></div></dialog>
+
+<script src="lessons.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const L=CAMPS.flatMap((c,ci)=>c.l.map((l,li)=>({...l,ci,li}))), N=L.length, KEY='code-summit';
+const pic={ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 10 19 20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',no:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',lock:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="4" y="11" width="16" height="11" rx="3" fill="currentColor"/></svg>',flag:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3V22" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 3 21 8 7 13z" fill="currentColor"/></svg>',yeti:'<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#yeti"/></svg>'};
+
+/* saved progress: this browser, plus the player's private row when signed in */
+let S={done:{},last:'',streak:0,mute:false,drafts:{}}, cloud=null, timer;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const day=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const streak=()=>{const y=new Date();y.setDate(y.getDate()-1);return S.last===day()||S.last===day(y)?S.streak:0};
+function push(){if(!cloud)return;clearTimeout(timer);timer=setTimeout(async()=>{if(cloud.busy)return push();cloud.busy=1;try{await cloud.ref.set({done:{...S.done},last:S.last,streak:S.streak})}catch{}cloud.busy=0},600)}
+async function link(){try{
+  const user=await window.claude?.use?.('user'), db=await window.claude?.use?.('db'); if(!user||!db)return;
+  const id=await user.id(); if(!id)return;
+  const ref=db.doc('data/users/'+id+'/progress'), snap=await ref.get();
+  if(!snap.exists&&snap.metadata?.fromCache)return;
+  const was=snap.exists?snap.data():{}, n=Object.keys(was.done||{}).length;
+  for(const k in was.done||{})if(+k>=0&&+k<N)S.done[k]=Math.max(+was.done[k]||1,S.done[k]||0);
+  if((+was.streak||0)>S.streak||!S.last){S.streak=+was.streak||0;S.last=String(was.last||'')}
+  cloud={ref};keep();home();if(Object.keys(S.done).length>n)push();
+}catch{}}
+
+let ac;const beep=(...f)=>{if(S.mute)return;try{ac??=new AudioContext();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch{}};
+
+/* text helpers */
+const md=s=>s.split(/(`[^`]+`)/).map(p=>/^`[^`]+`$/.test(p)&&p.trim().length>2&&p!=='` `'?'<code>'+esc(p.slice(1,-1))+'</code>':esc(p)).join('');
+const RX=/(\/\/.*|^\s*# .*|<!--[\s\S]*?-->)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?)|\b(let|const|if|else|for|while|of|in|function|return|true|false|null|undefined|new|class|constructor|async|await|try|catch|throw|break|get|set|this|def|print|range|SELECT|FROM|WHERE|JOIN|ON|GROUP BY|ORDER BY|DESC|LIMIT|git)\b|(\b\d+(?:\.\d+)?|<\/?[a-z][a-z0-9]*)/gm;
+const paint=s=>{let out='',at=0;for(const m of s.matchAll(RX)){out+=esc(s.slice(at,m.index));const k=m[1]?1:m[2]?2:m[3]?3:4;out+='<span class="c'+k+'">'+esc(m[0])+'</span>';at=m.index+m[0].length}return out+esc(s.slice(at))};
+const mix=(a,seed)=>{const r=a.map((v,i)=>[v,Math.sin((i+1)*(seed+3)*12.9898)*43758.5453%1]);return r.sort((x,y)=>x[1]-y[1]).map(x=>x[0])};
+
+/* runs the player's code in a worker, so an endless loop can be stopped */
+const HEAD='const $o=[],$f=(v,d=0)=>typeof v==="string"?(d?JSON.stringify(v):v):Array.isArray(v)?"["+v.map(x=>$f(x,d+1)).join(", ")+"]":typeof v==="function"?"[function "+(v.name||"unnamed")+"]":v instanceof Error?v.name+": "+v.message:v instanceof Promise?"Promise (pending)":v instanceof Map?"Map("+v.size+") "+$f([...v],1):v instanceof Set?"Set("+v.size+") "+$f([...v],1):v&&typeof v==="object"?(d>4?"{...}":"{ "+Object.entries(v).map(([k,x])=>k+": "+$f(x,d+1)).join(", ")+" }"):String(v);let $e=null,$z=0;const $b=e=>({n:e?.name||"Error",m:e?.message??String(e),l:+(/:(\\d+):\\d+/.exec(e?.stack||"")?.[1]||0)-1});for(const k of ["log","info","warn","error"])console[k]=(...a)=>{if($o.length>=300)throw new Error("Too much output. Is a loop running for too long?");$o.push(a.map(x=>$f(x)).join(" "))};self.addEventListener("unhandledrejection",e=>{e.preventDefault();$e??=$b(e.reason)});';
+function run(code,checks=[],wait=5){return new Promise(done=>{
+  const src=HEAD+'(async()=>{const $r=[];let $n=null;const $c='+JSON.stringify(code)+';try{\n'+code+'\n;await new Promise(r=>self.setTimeout(r,'+wait+'));$n=$o.length;for(const f of ['+checks.map(k=>'async()=>('+k[1]+')').join(',')+']){try{$r.push(!!(await f()))}catch(e){$r.push(false)}}$z=1}catch(e){$e=$b(e)}finally{self.postMessage({o:$o.slice(0,$n??$o.length),r:$r,e:$e,z:$z})}})()';
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})), lines=code.split('\n').length;let w;
+  const end=r=>{clearTimeout(t);w?.terminate();URL.revokeObjectURL(url);r.r=checks.map((_,i)=>!!r.r?.[i]);done(r)};
+  const t=setTimeout(()=>end({o:[],e:{n:'Stopped',m:'loop',l:0}}),3500+wait);
+  try{w=new Worker(url)}catch{return end({o:[],e:{n:'Blocked',m:'This browser would not start the code runner.',l:0}})}
+  w.onmessage=e=>end(e.data);
+  w.onerror=e=>{e.preventDefault();const l=(e.lineno||0)-1;end({o:[],e:{n:'SyntaxError',m:String(e.message||'').replace(/^.*?Error:\s*/,''),l:l>lines?lines:l}})};
+})}
+function explain(e){
+  const at=e.l>0?'Line '+e.l+': ':'', m=e.m; let t='';
+  if(e.n==='Stopped')return 'Your code ran for too long, so the game stopped it. A loop is probably never ending.';
+  if(/is not defined|Can't find variable/.test(m))t='The computer does not know this name. Check the spelling and capital letters. If it is meant to be text, put quote marks around it.';
+  else if(/constant|read.?only/i.test(m))t='A const can not be given a new value. Use let if it needs to change.';
+  else if(/undefined|null/.test(m)&&e.n==='TypeError')t='Something is empty at the moment you use it. Print the value before the dot to check it.';
+  else if(/not a function/.test(m))t='You are calling something that is not a function. Check the name before the round brackets.';
+  else if(/already been declared|duplicate/i.test(m))t='That name was already made. Use let or const only the first time.';
+  else if(/catch|end of input|missing \)|Unexpected (token|end|identifier|keyword|string)|Invalid or unexpected|Expected|unterminated/i.test(m)&&e.n==='SyntaxError')t='The code is not complete. Look on this line and the one above for a missing quote, comma or bracket.';
+  return at+e.n+': '+(/'catch'/.test(m)?'a curly bracket is not closed, or there is one too many':m)+(t?'\n'+t:'');
+}
+/* page tasks: the player's page lives in a shadow root */
+function mount(host,html){const r=host.shadowRoot||host.attachShadow({mode:'open'});r.innerHTML='<style>:host{font:16px/1.5 system-ui,sans-serif}*{box-sizing:border-box}</style><div>'+html+'</div>';return r}
+function runDom(r,code){
+  if(/\b(while|for)\b/.test(code))return {n:'Note',m:'You do not need a loop on this level, so loops are switched off here.',l:0};
+  let err=null;const fail=e=>{err={n:e?.name||'Error',m:e?.message||String(e),l:0}}, on=e=>{e.preventDefault();err={n:'SyntaxError',m:String(e.message||'').replace(/^.*?Error:\s*/,''),l:0}};
+  window.__g={d:{querySelector:s=>r.querySelector(s),querySelectorAll:s=>r.querySelectorAll(s),getElementById:s=>r.getElementById(s),createElement:t=>document.createElement(t),body:r.lastElementChild},f:fail};
+  addEventListener('error',on);const s=document.createElement('script');s.textContent='(function(document,window){try{\n'+code+'\n}catch(e){__fail(e)}})(__g.d,undefined)';window.__fail=fail;document.body.append(s);s.remove();removeEventListener('error',on);return err}
+
+/* home */
+const PT=[[128,508],[236,486],[362,500],[462,452],[372,410],[252,398],[196,332],[290,306],[392,268],[318,206],[319,96]];
+const curve=()=>{let d='M'+PT[0];for(let i=0;i<PT.length-1;i++){const a=PT[i-1]||PT[i],b=PT[i],c=PT[i+1],e=PT[i+2]||c;d+='C'+[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6,c[0],c[1]]}return d};
+$('trail').setAttribute('d',curve());$('trod').setAttribute('d',curve());
+const LEN=$('trod').getTotalLength(), stop=PT.map(p=>{let b=0,m=1e9;for(let i=0;i<=600;i++){const q=$('trod').getPointAtLength(LEN*i/600),d=(q.x-p[0])**2+(q.y-p[1])**2;if(d<m){m=d;b=LEN*i/600}}return b});
+const next=()=>{for(let i=0;i<N;i++)if(!S.done[i])return i;return -1};
+const points=()=>Object.keys(S.done).reduce((s,k)=>s+(L[k]?(L[k].boss?50:30)/(S.done[k]==1?2:1):0),0);
+function home(){
+  const nx=next(),at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
+  $('alt').textContent=(cnt*100).toLocaleString();$('pts').textContent=points().toLocaleString();$('str').textContent=streak();
+  $('snd').textContent=S.mute?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!S.mute);
+  $('next').textContent=nx<0?'You climbed all 6,600 metres. Any level is open to replay.':cnt?'Next up: '+l.t+', at '+CAMPS[l.ci].n+'.':'Learn to code from nothing. Climb 11 camps, one small level at a time.';
+  $('start').textContent=nx<0?'Replay the last ridge':cnt?'Keep climbing':'Start climbing';
+  const a=stop[l.ci],b=stop[l.ci+1]??LEN,pos=nx<0?LEN:l.ci===10?stop[9]+(LEN-stop[9])*(.5+l.li/12):a+(b-a)*l.li/6, p=$('trod').getPointAtLength(pos);
+  $('trod').style.strokeDasharray=pos+' 9999';$('climber').style.transform='translate('+p.x+'px,'+p.y+'px)';
+  $('flags').innerHTML=PT.map((p,i)=>'<g class="camp" data-c="'+i+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="24" fill="transparent"/><use href="#flag" x="'+(p[0]-4)+'" y="'+(p[1]-36)+'" width="28" height="38" fill="'+(CAMPS[i].l.every((_,j)=>S.done[i*6+j])?'#ffc93c':i<=l.ci?'#d92f35':'#dfeaea')+'"/></g>').join('');
+  $('list').innerHTML=CAMPS.map((c,i)=>'<section id="camp-'+(i+1)+'"><h2>'+c.n+'</h2><p>'+c.s+'. Up to '+((i+1)*600).toLocaleString()+' m.</p><div class="lv">'+c.l.map((v,j)=>{const k=i*6+j,st=S.done[k]?'ok':k===at?'now':k>at?'no':'';return '<button class="'+st+'" data-l="'+k+'">'+(v.boss?pic.yeti:st==='ok'?pic.ok:st==='no'?pic.lock:pic.flag)+'<span>'+esc(v.t)+(st==='ok'&&v.boss?' (done)':'')+'</span></button>'}).join('')+'</div></section>').join('');
+}
+const go=h=>{if(location.hash==='#'+h||(!h&&!location.hash))route();else location.hash=h};
+$('list').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go('level-'+(+b.dataset.l+1))};
+$('flags').onclick=e=>{const b=e.target.closest('[data-c]');if(b)$('camp-'+(+b.dataset.c+1)).scrollIntoView({behavior:'smooth'})};
+$('start').onclick=()=>go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
+$('snd').onclick=()=>{S.mute=!S.mute;keep();home();beep(520)};
+
+/* editor */
+const KEYS=['Indent','(',')','{','}','[',']','"','`','$','=','+','-','*','/','%','<','>','!','&','|','.',',',';',':','#','?'];
+function editor(box,id,start){
+  box.innerHTML='<div class="ed"><pre aria-hidden="true"></pre><textarea id="'+id+'" aria-label="Your code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div><div class="keys">'+KEYS.map(k=>'<button type="button" tabindex="-1" data-k="'+esc(k)+'">'+esc(k)+'</button>').join('')+'</div>';
+  const ta=box.querySelector('textarea'),pre=box.querySelector('pre'),draw=()=>{pre.innerHTML=paint(ta.value)+'\n'};
+  const put=t=>{ta.focus();if(!document.execCommand?.('insertText',false,t)){ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}};
+  ta.value=S.drafts[id]??start;draw();
+  ta.oninput=()=>{const v=ta.value.replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/—/g,'--').replace(/\u00a0/g,' ');if(v!==ta.value){const p=ta.selectionStart;ta.value=v;ta.setSelectionRange(p,p)}S.drafts[id]=v;keep();draw()};
+  ta.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing||e.ctrlKey||e.metaKey)return;const b=ta.value.slice(0,ta.selectionStart).split('\n').pop();e.preventDefault();put('\n'+/^\s*/.exec(b)[0]+(/[{(\[]\s*$/.test(b)?'  ':''))};
+  const k=box.querySelector('.keys');k.onpointerdown=e=>{if(e.pointerType==='mouse')e.preventDefault()};k.onmousedown=e=>e.preventDefault();
+  k.onclick=e=>{const b=e.target.closest('button');if(b)put(b.dataset.k==='Indent'?'  ':b.dataset.k)};
+  return {get:()=>ta.value,set:v=>{ta.value=v;ta.oninput()}}
+}
+const result=(o,e)=>(o.length?'<p class="lab">Your code printed</p><pre class="res">'+esc(o.join('\n'))+'</pre>':e?'':'<p class="lab">Your code ran, but printed nothing.</p>')+(e?'<p class="tip err" style="white-space:pre-line">'+esc(explain(e))+'</p>':'');
+
+/* quick question */
+function quiz(box,q,seed,done){
+  box.innerHTML='<p>'+md(q[0])+'</p><div class="opt">'+mix([1,2,3].filter(i=>i<q.length-1),seed).map(i=>'<button data-i="'+i+'">'+esc(q[i])+'</button>').join('')+'</div><div aria-live="polite"></div>';
+  const say=box.lastElementChild;let first=true,over=false;
+  box.querySelector('.opt').onclick=e=>{const b=e.target.closest('button');if(!b||over)return;
+    if(b.dataset.i==='1'){over=true;b.className='r';beep(523,784);say.innerHTML='<p class="tip"><b>Right.</b> '+md(q.at(-1))+'</p>';done(first)}
+    else{first=false;b.className='w';beep(196);say.innerHTML='<p class="tip">Not that one. Have another look and try again.</p>'}}
+}
+
+/* a level */
+const P=$('play');
+const bar=(w,label)=>'<div class="bar"><button id="back">Map</button><div class="track" role="img" aria-label="'+label+'"><i id="tr" style="width:'+w+'%"></i></div><span class="sub">'+label+'</span></div>';
+function level(i){
+  const l=L[i],c=l.c,o=l.o;let qd=false,td=false,peek=false,tries=0,live=true;
+  P.innerHTML=bar(l.li/6*100,(l.li+1)+' of 6')+'<h1>'+esc(l.t)+'</h1><p class="sub">'+CAMPS[l.ci].n+', '+(i*100).toLocaleString()+' m</p>'+l.p.map(p=>'<p>'+md(p)+'</p>').join('')+
+   '<p class="lab">Example</p><pre>'+paint(l.x)+'</pre>'+(l.m?'<p class="lab">What it makes</p><div class="view" id="exv"></div>':l.r?'<p class="lab">Result</p><pre class="res">'+esc(l.r)+'</pre>':'')+
+   '<h2>Quick question</h2><div id="qz"></div>'+
+   (l.boss?'<div class="boss"><svg id="yt" viewBox="0 0 120 120" aria-hidden="true"><use href="#yeti"/></svg><div><b>The yeti blocks the path</b><div class="hp" role="img" aria-label="Yeti strength"><i id="hp" style="width:100%"></i></div></div></div>':'')+
+   '<h2>Your turn</h2><p>'+md((c||o).d)+'</p>'+(c?.g?'<p class="lab">The page you are changing</p><pre>'+paint(c.g)+'</pre>':'')+
+   (c?'<div id="ed"></div><div class="acts"><button class="go" id="chk">Run and check</button><button id="hint">Hint</button><button id="ans" hidden>Show an answer</button><button id="rs">Start over</button></div>'
+     :'<div class="slot" id="slot"></div><div class="pool" id="pool"></div><div class="acts"><button class="go" id="chk">Check the order</button><button id="rs">Start over</button><button id="ans" hidden>Show the order</button></div>')+
+   '<div id="out" aria-live="polite"></div><div id="tip" aria-live="polite"></div><div id="fin"></div>';
+  if(l.m){const r=mount($('exv'),l.m==='html'?l.x:l.g);if(l.m==='dom')runDom(r,l.x)}
+  $('back').onclick=()=>go('');
+  const step=()=>{$('tr').style.width=(l.li+(qd+td)/2)/6*100+'%';if(!(qd&&td)){if(td)$('fin').innerHTML='<p class="tip">Task done. Answer the quick question above to finish the level.</p>';return}
+    if(!live)return;live=false;const again=S.done[i],v=peek?1:2;S.done[i]=Math.max(again||0,v);
+    if(S.last!==day()){S.streak=streak()+1;S.last=day()}keep();push();home();won(i,again,peek)};
+  quiz($('qz'),l.q,i,()=>{qd=true;step()});
+  const list=r=>'<ul class="chk">'+c.k.map((k,j)=>'<li class="'+(r[j]?'y':'n')+'">'+(r[j]?pic.ok:pic.no)+'<span>'+esc(k[0])+'</span></li>').join('')+'</ul>';
+  const after=(left,all)=>{tries++;if(l.boss){$('hp').style.width=left/all*100+'%';const y=$('yt');y.classList.remove('hit');void y.getBoundingClientRect();if(left<all)y.classList.add('hit')}
+    if(!left){beep(523,659,784,1047);td=true;step()}else{beep(220,196);if(tries>=2)$('ans').hidden=false}};
+  if(c){
+    const ed=editor($('ed'),'code-'+(i+1),c.s);
+    $('hint').onclick=()=>{$('tip').innerHTML='<p class="tip"><b>Hint.</b> '+esc(c.h)+'</p>'};
+    $('ans').onclick=()=>{if(!td)peek=true;$('tip').innerHTML='<div class="tip"><b>One way to do it.</b> Read it line by line, then type it yourself. This level now gives half the points.<pre>'+paint(c.a)+'</pre></div>'};
+    $('rs').onclick=()=>{ed.set(c.s);$('out').innerHTML='';$('tip').innerHTML=''};
+    $('chk').onclick=async()=>{const b=$('chk'),code=ed.get();b.disabled=true;let r,html;
+      if(l.m){
+        const t=document.createElement('div');t.style.cssText='position:absolute;left:-9999px;width:500px';t.className='view';document.body.append(t);
+        const root=mount(t,l.m==='html'?code:c.g),e=l.m==='dom'?runDom(root,code):null;r=c.k.map(k=>{try{return !e&&!!k[1](root)}catch{return false}});t.remove();
+        $('out').innerHTML='<p class="lab">Your page</p><div class="view" id="mine"></div>'+(e?'<p class="tip err" style="white-space:pre-line">'+esc(explain(e))+'</p>':'')+list(r);
+        const m=mount($('mine'),l.m==='html'?code:c.g);if(l.m==='dom'&&!e)runDom(m,code);
+      }else{const x=await run(code,c.k,c.w);if(!b.isConnected)return;r=x.r;if(!x.e&&!x.z)x.e={n:'Note',m:'A return outside a function ended your program early.',l:0};if(x.e)r=r.map(()=>false);$('out').innerHTML=result(x.o,x.e)+list(r)}
+      b.disabled=false;if(r.every(Boolean))$('tip').innerHTML='';after(r.filter(v=>!v).length,r.length)};
+  }else{
+    const all=mix(o.l,i+5);if(all.join()===o.l.join())all.reverse();let pick=[];
+    const draw=()=>{$('slot').innerHTML=pick.map(x=>'<button data-x="'+x+'">'+esc(all[x])+'</button>').join('');$('pool').innerHTML=all.map((t,x)=>pick.includes(x)?'':'<button data-x="'+x+'">'+esc(t)+'</button>').join('')};draw();
+    $('pool').onclick=e=>{const b=e.target.closest('button');if(b){pick.push(+b.dataset.x);draw()}};$('slot').onclick=e=>{const b=e.target.closest('button');if(b){pick=pick.filter(x=>x!==+b.dataset.x);draw()}};
+    $('rs').onclick=()=>{pick=[];draw();$('out').innerHTML=''};
+    $('ans').onclick=()=>{if(!td)peek=true;$('tip').innerHTML='<div class="tip"><b>The right order.</b> This level now gives half the points.<pre>'+paint(o.l.join('\n'))+'</pre></div>'};
+    $('chk').onclick=()=>{let good=0;while(good<o.l.length&&all[pick[good]]===o.l[good])good++;const ok=good===o.l.length;
+      $('out').innerHTML='<p class="tip">'+(ok?'<b>That is the right order.</b>':pick.length<o.l.length&&good===pick.length?'Good so far. Add the lines that are left.':good?'The first '+(good>1?good+' lines are':'line is')+' right. Look at the one after that. Tap a line to take it out.':'The first line is not right yet. Tap a line to take it out.')+'</p>';after(ok?0:1,1)};
+  }
+}
+function won(i,again,peek){
+  const l=L[i],end=i===N-1,full=next()<0,pt=(l.boss?50:30)/(peek?2:1);
+  $('winp').setAttribute('href',l.boss?'#yeti':'#kid');
+  $('wh').textContent=full&&!again?'You reached the summit':l.boss?'The yeti steps aside':['Level done','Good climbing','Solid step','Up you go','Well done'][l.li];
+  $('wt').textContent=(again?'You have done this one before, so the points stay the same.':pt+' points. You are now at '+(Object.keys(S.done).length*100).toLocaleString()+' m.')+(full&&!again?' You have worked through the ideas that professionals use. The next step is to build something of your own, however small, and put it online.':l.boss&&!end?' Next camp: '+CAMPS[l.ci+1].n+'.':'');
+  $('wn').hidden=end;$('wn').onclick=()=>{$('win').close();go('level-'+(i+2))};$('wm').onclick=()=>{$('win').close();go('')};
+  setTimeout(()=>{if(location.hash==='#level-'+(i+1))$('win').showModal()},650);
+}
+function sandbox(){
+  P.innerHTML=bar(100,'Free play')+'<h1>Free play</h1><p>Write any JavaScript you like. Nothing here is checked, and nothing can break.</p><div id="ed"></div><div class="acts"><button class="go" id="chk">Run</button><button id="rs">Clear</button></div><div id="out" aria-live="polite"></div>';
+  const ed=editor($('ed'),'code-free','for (let i = 1; i <= 5; i++) {\n  console.log("*".repeat(i));\n}');$('back').onclick=()=>go('');$('rs').onclick=()=>ed.set('');
+  $('chk').onclick=async()=>{const r=await run(ed.get(),[],300);if($('out'))$('out').innerHTML=result(r.o,r.e)};
+}
+function practice(){
+  const pool=Object.keys(S.done).filter(k=>L[k]).sort(()=>Math.random()-.5).slice(0,5);let n=0,ok=0;
+  const show=()=>{
+    if(!pool.length||n===pool.length){P.innerHTML=bar(100,'Practice')+(pool.length?'<h1>'+ok+' of '+pool.length+' right first time</h1><p>Old ideas stick when you meet them again after a few days.</p><button class="go" id="more">Another round</button>':'<h1>Nothing to practise yet</h1><p>Finish a level first. Its question will then turn up here.</p>');if($('more'))$('more').onclick=practice}
+    else{const l=L[pool[n]];P.innerHTML=bar(n/pool.length*100,(n+1)+' of '+pool.length)+'<h1>'+esc(l.t)+'</h1><p class="lab">Example from the level</p><pre>'+paint(l.x)+'</pre><h2>Question</h2><div id="qz"></div><div id="fin"></div>';quiz($('qz'),l.q,n+Date.now()%97,f=>{ok+=f;$('fin').innerHTML='<div class="acts" style="margin-top:14px"><button class="go" id="nx">Next</button></div>';$('nx').onclick=()=>{n++;show()}})}
+    $('back').onclick=()=>go('')};show();
+}
+function route(){
+  const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice';
+  if($('win').open)$('win').close();$('home').hidden=on;P.hidden=!on;if(!on)P.innerHTML='';
+  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(on)level(i);else home();
+  if(!h.startsWith('camp-'))scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+const boot=d=>{if(d&&d.done){Object.assign(S,d);keep()}route();link()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
