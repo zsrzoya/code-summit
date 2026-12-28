@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Code Summit">
 <meta name="theme-color" content="#ffc02e">
-<meta name="claude:search" content="A learn-to-code game set on an illustrated mountain. Players climb 11 camps and 66 levels, from printing a first line to algorithms, databases, security and system design. Each level has a short lesson, a quick question and real JavaScript, HTML or CSS to write and run in the page, with yeti boss levels. Also a coding course, tutorial or Duolingo-style programming game with a free-play editor.">
+<meta name="claude:search" content="A learn-to-code game set on an illustrated mountain. Players climb 11 camps and 66 levels, from printing a first line to algorithms, databases, security and system design. Each level has a short lesson, a quick question and real JavaScript, HTML or CSS to write and run in the page, with yeti boss levels. Players also design their own climber, with unlockable hats and pets. Also a coding course, tutorial or Duolingo-style programming game with a free-play editor.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Lilita+One&family=Nunito+Sans:wght@400;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c2229);--ink:light-dark(#0d2b33,#eef6f5);--soft:light-dark(#e3f1ee,#15343d);--mute:light-dark(#41616a,#a9c3c6);
@@ -30,12 +30,22 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
 </head>
 <body>
 <style>
+#load{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:24px;background:linear-gradient(var(--sky1),var(--sky2));color:light-dark(#0d2b33,#fff);transition:opacity .35s;animation:gone 0s 7s forwards}
+@keyframes gone{to{visibility:hidden}}#load.off{opacity:0;pointer-events:none}
+#load svg{width:min(250px,64vw);overflow:visible}#load b{font:400 44px/1.1 "Lilita One",system-ui,sans-serif}#load p{font-weight:800;margin:4px 0 0;min-height:3.1em;max-width:30ch}
+#load .t{width:min(260px,70vw);height:14px;border-radius:7px;background:#0d2b3333;overflow:hidden;margin-top:10px}#load .t i{display:block;height:100%;width:12%;background:var(--red);border-radius:7px;transition:width .5s}
+#load .peb{animation:up 1.1s ease-in-out infinite alternate}@keyframes up{from{transform:translate(0,0)}to{transform:translate(64px,-84px)}}
+</style>
+<div id="load" role="status"><svg viewBox="0 0 240 170" aria-hidden="true"><path d="M10 170 78 82 96 66 120 22Q128 12 136 22L160 66 178 88 236 170z" fill="#1f7580"/><path d="M128 15 142 70 130 104 148 170H236L178 88 160 66 136 22Q132 16 128 15z" fill="#0b4350"/><path d="M96 66 120 22Q128 12 136 22L160 66 150 58 141 72 130 56 118 74 107 58z" fill="#fff"/><path d="M128 18V-12" stroke="#0a2f38" stroke-width="5" stroke-linecap="round"/><path d="M130-12 158-3 130 7z" fill="#d92f35"/><g class="peb"><circle cx="38" cy="120" r="8" fill="#ffc93c"/><path d="M30 146Q30 128 38 128T46 146z" fill="#d92f35"/></g></svg><b>Code Summit</b><div class="t"><i id="lb"></i></div><p id="lt">Packing your bag</p></div>
+<script>{const T=['Tip: every programmer makes mistakes. Fixing them is the job.','Tip: read your code out loud to find a bug.','Tip: a few minutes a day beats one long day.','Tip: capital letters matter. Radio and radio are different.','Tip: stuck? Tap Hint before you ask for the answer.'];document.getElementById('lt').textContent=T[Math.floor(Math.random()*T.length)];window.__t0=performance.now()}</script>
+<style>
 #home{background:var(--ground);color:#fff}
 .hero{position:relative;background:linear-gradient(var(--sky1),var(--sky2) 78%);color:light-dark(#0d2b33,#fff);overflow:hidden}
 .in{position:relative;max-width:1120px;margin:auto;padding-inline:max(5vw,16px)}
 .hud{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding-block:14px 6px;font-weight:800}
 .hud b{font:400 22px/1 "Lilita One",sans-serif}.hud button{margin-left:auto;background:#fff3;color:inherit;min-height:44px}
 .hero h1{font-size:clamp(42px,9vw,72px)}.hero .in>div:not(.hud){padding-block:4px 0}
+.hero .acts button:not(.go){background:#fff;color:#0d2b33}
 .hero p{margin:8px 0 14px;font-weight:700;max-width:34ch}
 #mt{display:block;width:100%;max-width:680px;margin:0 auto -1px;overflow:visible;position:relative}
 .far{position:absolute;inset:auto 0 0;width:100%;height:46%}
@@ -58,7 +68,7 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
   <svg class="far" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 12 12 22 21 34 9 47 22 60 11 72 20 86 7 100 18V40H0z" fill="light-dark(#e9a94a,#2c5377)"/><path d="M0 32 15 21 30 31 48 23 66 32 82 19 100 29V40H0z" fill="light-dark(#4f9a92,#1d4560)"/></svg>
   <div class="in">
    <div class="hud"><span><b id="alt">0</b> m</span><span><b id="pts">0</b> points</span><span><b id="str">0</b> day streak</span><button id="snd" aria-pressed="true">Sound on</button></div>
-   <div class="cols"><div><h1>Code Summit</h1><p id="next">Learn to code by climbing, one small level at a time.</p><button class="go" id="start">Start climbing</button></div>
+   <div class="cols"><div><h1>Code Summit</h1><p id="next">Learn to code by climbing, one small level at a time.</p><div class="acts"><button class="go" id="start">Start climbing</button><button id="toMe">My character</button></div></div>
    <svg id="mt" viewBox="0 0 600 570" role="img" aria-label="A mountain with a trail through 11 camps. The climber stands at your current level.">
     <defs>
      <linearGradient id="rock" x2="0" y2="1"><stop stop-color="#2b8088"/><stop offset="1" stop-color="#125a66"/></linearGradient>
@@ -105,9 +115,18 @@ pre{margin:0;overflow-x:auto;background:var(--code);color:#e8f3f2;padding:14px 1
 .boss{display:flex;align-items:center;gap:16px;background:light-dark(#0d4753,#14414c);color:#fff;border-radius:18px;padding:14px 18px;margin-top:30px}.boss svg{width:104px;height:104px;flex:none}
 .boss div{flex:1}.boss b{font:400 22px/1.1 "Lilita One",sans-serif}.hp{height:14px;background:#0005;border-radius:7px;margin-top:8px;overflow:hidden}.hp i{display:block;height:100%;background:var(--sun);transition:width .4s}
 .hit{animation:hit .4s}@keyframes hit{25%{transform:translateX(-9px) rotate(-5deg)}75%{transform:translateX(9px) rotate(5deg)}}
-.slot{display:grid;gap:8px;margin-top:10px;min-height:58px;border-radius:14px;background:var(--code);padding:10px}.slot button,.pool button{font:400 15px/1.4 "JetBrains Mono",monospace;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}.slot button{background:#235460;color:#fff}.slot:empty::before{content:"Tap the lines below, first one first";color:#a9c3c6;padding:10px}.pool{display:grid;gap:8px;margin:12px 0}
+.slot{display:grid;gap:8px;margin-top:10px;min-height:58px;border-radius:14px;background:var(--code);padding:10px}.slot button,.pool button{font:400 15px/1.4 "JetBrains Mono",monospace;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}.slot button{background:#235460;color:#fff}.slot:empty::before{font-weight:800;font-size:18px;content:"Tap the lines below, first one first";color:#ffd76b;padding:10px}.pool{display:grid;gap:8px;margin:12px 0}
 dialog{border:0;border-radius:22px;padding:24px;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink);text-align:center}dialog::backdrop{background:#04161bcc}
 dialog>svg{width:120px;height:130px;animation:hop .7s 2}@keyframes hop{40%{transform:translateY(-22px)}}dialog h2{font-size:32px;margin:6px 0 8px}dialog p{margin-inline:auto}dialog .acts{justify-content:center}
+.job{display:flex;align-items:center;gap:14px;background:#ffc93c;color:#0d2b33;border-radius:18px;padding:16px 18px;margin:12px 0 16px}
+.job svg{width:62px;height:88px;flex:none;overflow:visible}.job p{margin:0;flex:1;font-weight:800;font-size:20px;line-height:1.42}.job code{background:#fff;font-weight:600}
+.ask{font-weight:800;font-size:19px;line-height:1.42}.do{font-weight:800;font-size:18px}
+.stage{position:sticky;top:66px;z-index:2;display:flex;justify-content:center;align-items:flex-end;height:clamp(170px,27vh,270px);border-radius:22px;background:linear-gradient(var(--sky1),var(--sky2) 80%,#1c7a5f 80%);margin-bottom:18px;overflow:hidden}
+.stage svg{height:84%;width:auto;aspect-ratio:140/114;overflow:visible;margin-bottom:10px}.stage svg.pop{animation:pop .3s}@keyframes pop{40%{transform:translateY(-10px) scale(1.03)}}
+.pick{display:flex;flex-wrap:wrap;gap:10px}.pick button{border:3px solid transparent;padding:4px}.pick button[aria-pressed=true]{border-color:var(--red)}
+.pick .sw{width:50px;height:50px;border-radius:50%;box-shadow:inset 0 0 0 2px #0003}.pick .it{width:98px;font-size:14px;padding-bottom:8px}.pick .it svg{display:block;width:100%;height:72px}.pick .it[disabled]{cursor:default;color:var(--mute)}.pick .it[disabled] svg{opacity:.4}
+#play .pick+h2,#play h2.k{margin-top:24px}#nm{font:700 18px "Nunito Sans",system-ui,sans-serif;width:min(320px,100%);min-height:50px;padding:8px 14px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}
+dialog>svg{overflow:visible}
 </style>
 <main id="play" hidden></main>
 <dialog id="win"><svg aria-hidden="true"><use id="winp" href="#kid"/></svg><h2 id="wh"></h2><p id="wt"></p><div class="acts"><button class="go" id="wn">Next level</button><button id="wm">Back to the map</button></div></dialog>
@@ -125,7 +144,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const day=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const streak=()=>{const y=new Date();y.setDate(y.getDate()-1);return S.last===day()||S.last===day(y)?S.streak:0};
-function push(){if(!cloud)return;clearTimeout(timer);timer=setTimeout(async()=>{if(cloud.busy)return push();cloud.busy=1;try{await cloud.ref.set({done:{...S.done},last:S.last,streak:S.streak})}catch{}cloud.busy=0},600)}
+function push(){if(!cloud)return;clearTimeout(timer);timer=setTimeout(async()=>{if(cloud.busy)return push();cloud.busy=1;try{await cloud.ref.set({done:{...S.done},last:S.last,streak:S.streak,look:{...(S.look||{})},name:S.name||''})}catch{}cloud.busy=0},600)}
 async function link(){try{
   const user=await window.claude?.use?.('user'), db=await window.claude?.use?.('db'); if(!user||!db)return;
   const id=await user.id(); if(!id)return;
@@ -134,6 +153,7 @@ async function link(){try{
   const was=snap.exists?snap.data():{}, n=Object.keys(was.done||{}).length;
   for(const k in was.done||{})if(+k>=0&&+k<N)S.done[k]=Math.max(+was.done[k]||1,S.done[k]||0);
   if((+was.streak||0)>S.streak||!S.last){S.streak=+was.streak||0;S.last=String(was.last||'')}
+  if(!S.look&&was.look?.jacket){S.look={...was.look};dress()}if(!S.name&&was.name)S.name=String(was.name).slice(0,14);
   cloud={ref};keep();home();if(Object.keys(S.done).length>n)push();
 }catch{}}
 
@@ -175,6 +195,57 @@ function runDom(r,code){
   window.__g={d:{querySelector:s=>r.querySelector(s),querySelectorAll:s=>r.querySelectorAll(s),getElementById:s=>r.getElementById(s),createElement:t=>document.createElement(t),body:r.lastElementChild},f:fail};
   addEventListener('error',on);const s=document.createElement('script');s.textContent='(function(document,window){try{\n'+code+'\n}catch(e){__fail(e)}})(__g.d,undefined)';window.__fail=fail;document.body.append(s);s.remove();removeEventListener('error',on);return err}
 
+/* the player's character */
+const COL={red:'#d92f35',orange:'#ee7a1c',yellow:'#ffc93c',green:'#2f9e5b',teal:'#1b8f99',blue:'#2f6fd6',pink:'#ee6fa5',purple:'#7a4bb5',white:'#f4f7f7',black:'#26303a'};
+const SKIN={light:'#f3cda8',tan:'#dca577',brown:'#b9764a',deep:'#8a5232',dark:'#5e3620'}, HAIR={black:'#1d1614',brown:'#5b3218',ginger:'#c1541f',blonde:'#e6bd5a',grey:'#a9b0b3',blue:'#2f6fd6',pink:'#ee6fa5',green:'#2f9e5b'};
+const HSTY={short:'Short',long:'Long',curly:'Curly',tail:'Ponytail',none:'None'};
+/* [name, camp to finish first] */
+const HAT={helmet:['Helmet',0],beanie:['Beanie',0],cap:['Cap',0],none:['No hat',0],phones:['Headphones',1],wizard:['Wizard hat',3],party:['Party hat',7],crown:['Crown',11]};
+const GEAR={axe:['Ice axe',0],torch:['Torch',0],flag:['Flag',2],wand:['Magic wand',5],laptop:['Laptop',8]};
+const PET={none:['No pet',0],dog:['Dog',0],cat:['Cat',1],penguin:['Penguin',4],yeti:['Baby yeti',6]};
+const BASE={skin:'brown',hair:'short',hairc:'black',jacket:'red',bag:'orange',hat:'helmet',hatc:'yellow',gear:'axe',pet:'none'};
+const TABLE={skin:SKIN,hair:HSTY,hairc:HAIR,jacket:COL,bag:COL,hat:HAT,hatc:COL,gear:GEAR,pet:PET};
+const look=()=>{const o={...BASE};for(const k in o)if(Object.hasOwn(TABLE[k],S.look?.[k]??''))o[k]=S.look[k];return o};
+const campDone=c=>!c||CAMPS[c-1].l.every((_,j)=>S.done[(c-1)*6+j]);
+function kid(o){
+  const j=COL[o.jacket],b=COL[o.bag],h=HAIR[o.hairc],k=SKIN[o.skin],t=COL[o.hatc],top='<path d="M18 21Q14 2 31 2T46 15Q38 8 30 10 23 12 22 21z" fill="'+h+'"/>';
+  const pet={none:'',
+   dog:'<g transform="translate(-36 48)"><path d="M6 20Q-4 14 2 5 10 6 11 16z" fill="#66747d"/><path d="M8 26V34M13 26V34M22 26V34M27 26V34" stroke="#f4f7f7" stroke-width="4" stroke-linecap="round"/><rect x="4" y="14" width="26" height="14" rx="7" fill="#66747d"/><path d="M10 28Q18 22 28 24V28z" fill="#f4f7f7"/><path d="M20 4 22-6 28 1zM30 1 36-6 37 5z" fill="#4c5860"/><circle cx="29" cy="8" r="9" fill="#66747d"/><path d="M22 10Q26 5 30 9 34 5 38 8 38 17 30 17 24 17 22 10z" fill="#fff"/><circle cx="27" cy="8" r="1.700" fill="#2f6fd6"/><circle cx="34" cy="8" r="1.700" fill="#2f6fd6"/><circle cx="32" cy="12" r="2" fill="#1c1410"/></g>',
+   cat:'<g transform="translate(-34 48)"><path d="M6 28Q-6 22 0 8" fill="none" stroke="#e08a2c" stroke-width="5" stroke-linecap="round"/><path d="M6 34Q4 16 17 16T28 34z" fill="#e08a2c"/><path d="M13 34Q13 23 18 23T23 34z" fill="#fbe3c4"/><path d="M8 6 9-5 16 0zM19 0 26-5 27 6z" fill="#c26f17"/><circle cx="17.500" cy="8" r="10" fill="#e08a2c"/><path d="M14-1V4M18-2V4M22-1V4" stroke="#b05f10" stroke-width="2"/><circle cx="14" cy="8" r="1.700"/><circle cx="22" cy="8" r="1.700"/><path d="M16 12H20L18 14z" fill="#b3435a"/></g>',
+   penguin:'<g transform="translate(-32 46)"><path d="M8 35H14M18 35H24" stroke="#ee7a1c" stroke-width="5" stroke-linecap="round"/><path d="M3 34Q0 0 16 0T29 34z" fill="#26303a"/><path d="M8 34Q5 14 16 12T25 34z" fill="#fff"/><path d="M4 16-3 26M28 16 35 26" stroke="#26303a" stroke-width="5" stroke-linecap="round"/><circle cx="12" cy="9" r="2.500" fill="#fff"/><circle cx="20" cy="9" r="2.500" fill="#fff"/><circle cx="12.500" cy="9" r="1.200"/><circle cx="19.500" cy="9" r="1.200"/><path d="M12 13H20L16 18z" fill="#ee7a1c"/></g>',
+   yeti:'<use href="#yeti" x="-42" y="42" width="42" height="42"/>'}[o.pet];
+  const gear={axe:'<path d="M57 8 49 60" stroke="#6b4a2b" stroke-width="3.500" stroke-linecap="round"/><path d="M46 9Q58 1 66 13" fill="none" stroke="#c9d6d8" stroke-width="5" stroke-linecap="round"/>',
+   torch:'<path d="M56 14 54 40" stroke="#6b4a2b" stroke-width="5" stroke-linecap="round"/><path d="M56 16Q46 8 57-8 67 6 56 16z" fill="#ee7a1c"/><path d="M56 14Q52 8 57 0 61 8 56 14z" fill="#ffe08a"/>',
+   flag:'<path d="M57-8 51 60" stroke="#26303a" stroke-width="3.500" stroke-linecap="round"/><path d="M57-7 80 1 56 11z" fill="'+j+'"/>',
+   wand:'<path d="M60 8 53 36" stroke="#26303a" stroke-width="4" stroke-linecap="round"/><path d="M61-10 64-2 72-1 66 4 68 12 61 8 54 12 56 4 50-1 58-2z" fill="#ffc93c"/>',
+   laptop:'<path d="M42 10H68V28H42z" fill="#26303a"/><path d="M45 13H65V25H45z" fill="#8fe0c4"/><path d="M52 16 48 19 52 22M58 16 62 19 58 22" fill="none" stroke="#0a2730" stroke-width="2"/><path d="M39 28H71L68 32H42z" fill="#a9b6ba"/>'}[o.gear];
+  const back={long:'<path d="M18 10Q12 34 17 42H32V12z" fill="'+h+'"/>',tail:'<path d="M22 6Q4 4 7 32 18 28 22 16z" fill="'+h+'"/>',curly:'<path d="M31-1a8 8 0 0 1 11 5 7 7 0 0 1 4 11L18 28a7 7 0 0 1-5-9 7 7 0 0 1 1-11 7 7 0 0 1 8-8 8 8 0 0 1 9-1z" fill="'+h+'"/>'}[o.hair]||'';
+  const hat={none:'',helmet:'<path d="M17 16Q17 1 31 1T45 15Q31 10 17 16z" fill="'+t+'"/><path d="M17 16Q31 9 45 15V18Q31 13 17 19z" fill="'+t+'"/><path d="M17 16Q31 9 45 15V18Q31 13 17 19z" opacity=".22"/>',
+   beanie:'<circle cx="31" cy="-2" r="5" fill="#fff"/><path d="M17 14Q17-1 31-1T45 14z" fill="'+t+'"/><rect x="15" y="9" width="32" height="7" rx="3.500" fill="'+t+'"/><rect x="15" y="9" width="32" height="7" rx="3.500" opacity=".22"/>',
+   cap:'<path d="M17 14Q17 0 31 0T45 13z" fill="'+t+'"/><path d="M36 10H54Q58 15 52 15H36z" fill="'+t+'"/><path d="M36 10H54Q58 15 52 15H36z" opacity=".25"/>',
+   phones:'<path d="M20 18Q16-2 32 0 40 1 43 7" fill="none" stroke="'+t+'" stroke-width="4" stroke-linecap="round"/><rect x="15" y="12" width="10" height="14" rx="5" fill="'+t+'"/><rect x="15" y="12" width="5" height="14" rx="2.500" opacity=".25"/>',
+   wizard:'<path d="M17 11Q26-4 22-24 40-12 46 10z" fill="'+t+'"/><path d="M22-24Q40-12 46 10H38Q34-10 22-24z" opacity=".22"/><ellipse cx="32" cy="11" rx="21" ry="4.500" fill="'+t+'"/><path d="M29-6 31-2 35-1 32 2 33 6 29 4 25 6 26 2 23-1 27-2z" fill="#fff"/>',
+   party:'<path d="M20 9 32-20 43 8Q31 4 20 9z" fill="'+t+'"/><path d="M24 0 38-4M28-10 36-12" stroke="#fff" stroke-width="3"/><circle cx="32" cy="-20" r="4.500" fill="#ee6fa5"/>',
+   crown:'<path d="M18 11V-5L25 2 31-9 38 2 45-5V11Q31 6 18 11z" fill="#ffc93c"/><path d="M18 11V7Q31 2 45 7V11Q31 6 18 11z" fill="#d99a10"/><circle cx="31" cy="1" r="2.500" fill="#d92f35"/>'}[o.hat];
+  return pet+'<path d="M24 58 20 78M36 58 42 78" stroke="#23404b" stroke-width="10" stroke-linecap="round"/><path d="M14 80H25M37 80H48" stroke="#5b3218" stroke-width="7" stroke-linecap="round"/><rect x="6" y="28" width="20" height="30" rx="8" fill="'+b+'"/><rect x="6" y="44" width="20" height="14" rx="6" opacity=".2"/><rect x="15" y="28" width="30" height="34" rx="12" fill="'+j+'"/><path d="M34 28Q45 29 45 40V50Q45 62 34 62z" opacity=".2"/>'+back+gear+'<path d="M40 38 54 28" stroke="'+j+'" stroke-width="9" stroke-linecap="round"/><circle cx="55" cy="27" r="5" fill="'+k+'"/><circle cx="31" cy="17" r="13" fill="'+k+'"/>'+(o.hair==='none'?'':top)+'<circle cx="34" cy="19" r="2" fill="#1c1410"/><circle cx="41" cy="19" r="2" fill="#1c1410"/><path d="M34 25Q38 28 41 24" fill="none" stroke="#1c1410" stroke-width="2" stroke-linecap="round"/>'+hat;
+}
+const dress=()=>{$('kid').innerHTML=kid(look())};
+const PARTS=[['skin','Skin'],['hair','Hair'],['hairc','Hair colour'],['hat','Hat'],['hatc','Hat colour'],['jacket','Jacket'],['bag','Backpack'],['gear','In your hand'],['pet','Pet']];
+function character(){
+  const fresh=!Object.keys(S.done).length;S.look=look();keep();
+  P.innerHTML=bar(100,'My character')+'<div class="stage"><svg id="me" viewBox="-50 -30 140 114" role="img" aria-label="Your character"></svg></div><h1>Make your climber</h1><p class="do">Tap anything below to change your character.</p><div class="acts"><button class="go" id="ok">'+(fresh?'Start level 1':'Done')+'</button><button id="rnd">Surprise me</button></div><h2 class="k"><label for="nm">Name</label></h2><input id="nm" maxlength="14" autocomplete="off" placeholder="Type a name">'+PARTS.map(([k,n])=>'<h2 class="k">'+n+'</h2><div class="pick" data-k="'+k+'"></div>').join('');
+  const draw=()=>{const o=look();dress();const m=$('me');m.innerHTML=kid(o);m.classList.remove('pop');void m.getBoundingClientRect();m.classList.add('pop');
+    P.querySelectorAll('.pick').forEach(box=>{const k=box.dataset.k,T=TABLE[k],sw=T===COL||T===SKIN||T===HAIR,had=box.contains(document.activeElement)&&document.activeElement.dataset.v;
+      box.innerHTML=Object.entries(T).map(([v,x])=>{const on=' data-v="'+v+'" aria-pressed="'+(o[k]===v)+'"';if(sw)return '<button class="sw"'+on+' aria-label="'+v+'" style="background:'+x+'"></button>';
+        const [n,c]=Array.isArray(x)?x:[x,0],open=campDone(c),show={...o,pet:'none',[k]:v};if(k==='hair')show.hat='none';
+        return '<button class="it"'+on+(open?'':' disabled')+'><svg viewBox="'+(k==='pet'?'-46 36 52 52':k==='gear'?'28 -14 54 54':'-2 -26 66 66')+'" aria-hidden="true">'+(k==='pet'&&v==='none'?'<path d="M-32 50-8 74M-8 50-32 74" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>':k==='pet'?kid(show).split('<path d="M24 58')[0]:kid(show))+'</svg>'+(open?n:'Finish camp '+c)+'</button>'}).join('');
+      if(had)box.querySelector('[data-v="'+had+'"]')?.focus()})};draw();
+  P.querySelectorAll('.pick').forEach(box=>box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.look={...look(),[box.dataset.k]:b.dataset.v};keep();push();beep(660);draw()});
+  $('rnd').onclick=()=>{const o={};for(const k in TABLE){const a=Object.entries(TABLE[k]).filter(([,x])=>!Array.isArray(x)||campDone(x[1]));o[k]=a[Math.floor(Math.random()*a.length)][0]}S.look=o;keep();push();beep(523,784);draw()};
+  $('nm').value=S.name||'';$('nm').oninput=e=>{S.name=e.target.value.trim();keep();push()};
+  $('ok').onclick=()=>go(fresh?'level-1':'');$('back').onclick=()=>go('');
+}
+
 /* home */
 const PT=[[128,508],[236,486],[362,500],[462,452],[372,410],[252,398],[196,332],[290,306],[392,268],[318,206],[319,96]];
 const curve=()=>{let d='M'+PT[0];for(let i=0;i<PT.length-1;i++){const a=PT[i-1]||PT[i],b=PT[i],c=PT[i+1],e=PT[i+2]||c;d+='C'+[b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(e[0]-b[0])/6,c[1]-(e[1]-b[1])/6,c[0],c[1]]}return d};
@@ -183,10 +254,10 @@ const LEN=$('trod').getTotalLength(), stop=PT.map(p=>{let b=0,m=1e9;for(let i=0;
 const next=()=>{for(let i=0;i<N;i++)if(!S.done[i])return i;return -1};
 const points=()=>Object.keys(S.done).reduce((s,k)=>s+(L[k]?(L[k].boss?50:30)/(S.done[k]==1?2:1):0),0);
 function home(){
-  const nx=next(),at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
+  const nx=next(),me=S.name?S.name+', ':'',at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
   $('alt').textContent=(cnt*100).toLocaleString();$('pts').textContent=points().toLocaleString();$('str').textContent=streak();
   $('snd').textContent=S.mute?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!S.mute);
-  $('next').textContent=nx<0?'You climbed all 6,600 metres. Any level is open to replay.':cnt?'Next up: '+l.t+', at '+CAMPS[l.ci].n+'.':'Learn to code from nothing. Climb 11 camps, one small level at a time.';
+  $('next').textContent=nx<0?'You climbed all 6,600 metres. Any level is open to replay.':cnt?(me?me+'your next level is ':'Your next level is ')+l.t+', at '+CAMPS[l.ci].n+'.':'Learn to code from nothing. Climb 11 camps, one small level at a time.';
   $('start').textContent=nx<0?'Replay the last ridge':cnt?'Keep climbing':'Start climbing';
   const a=stop[l.ci],b=stop[l.ci+1]??LEN,pos=nx<0?LEN:l.ci===10?stop[9]+(LEN-stop[9])*(.5+l.li/12):a+(b-a)*l.li/6, p=$('trod').getPointAtLength(pos);
   $('trod').style.strokeDasharray=pos+' 9999';$('climber').style.transform='translate('+p.x+'px,'+p.y+'px)';
@@ -196,7 +267,7 @@ function home(){
 const go=h=>{if(location.hash==='#'+h||(!h&&!location.hash))route();else location.hash=h};
 $('list').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go('level-'+(+b.dataset.l+1))};
 $('flags').onclick=e=>{const b=e.target.closest('[data-c]');if(b)$('camp-'+(+b.dataset.c+1)).scrollIntoView({behavior:'smooth'})};
-$('start').onclick=()=>go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
+$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
 $('snd').onclick=()=>{S.mute=!S.mute;keep();home();beep(520)};
 
 /* editor */
@@ -216,7 +287,7 @@ const result=(o,e)=>(o.length?'<p class="lab">Your code printed</p><pre class="r
 
 /* quick question */
 function quiz(box,q,seed,done){
-  box.innerHTML='<p>'+md(q[0])+'</p><div class="opt">'+mix([1,2,3].filter(i=>i<q.length-1),seed).map(i=>'<button data-i="'+i+'">'+esc(q[i])+'</button>').join('')+'</div><div aria-live="polite"></div>';
+  box.innerHTML='<p class="ask">'+md(q[0])+'</p><div class="opt">'+mix([1,2,3].filter(i=>i<q.length-1),seed).map(i=>'<button data-i="'+i+'">'+esc(q[i])+'</button>').join('')+'</div><div aria-live="polite"></div>';
   const say=box.lastElementChild;let first=true,over=false;
   box.querySelector('.opt').onclick=e=>{const b=e.target.closest('button');if(!b||over)return;
     if(b.dataset.i==='1'){over=true;b.className='r';beep(523,784);say.innerHTML='<p class="tip"><b>Right.</b> '+md(q.at(-1))+'</p>';done(first)}
@@ -232,13 +303,13 @@ function level(i){
    '<p class="lab">Example</p><pre>'+paint(l.x)+'</pre>'+(l.m?'<p class="lab">What it makes</p><div class="view" id="exv"></div>':l.r?'<p class="lab">Result</p><pre class="res">'+esc(l.r)+'</pre>':'')+
    '<h2>Quick question</h2><div id="qz"></div>'+
    (l.boss?'<div class="boss"><svg id="yt" viewBox="0 0 120 120" aria-hidden="true"><use href="#yeti"/></svg><div><b>The yeti blocks the path</b><div class="hp" role="img" aria-label="Yeti strength"><i id="hp" style="width:100%"></i></div></div></div>':'')+
-   '<h2>Your turn</h2><p>'+md((c||o).d)+'</p>'+(c?.g?'<p class="lab">The page you are changing</p><pre>'+paint(c.g)+'</pre>':'')+
+   '<h2>Your turn</h2><div class="job"><svg viewBox="0 0 60 84" aria-hidden="true">'+kid({...look(),pet:'none'})+'</svg><p>'+md((c||o).d)+'</p></div>'+(c?.g?'<p class="lab">The page you are changing</p><pre>'+paint(c.g)+'</pre>':'')+
    (c?'<div id="ed"></div><div class="acts"><button class="go" id="chk">Run and check</button><button id="hint">Hint</button><button id="ans" hidden>Show an answer</button><button id="rs">Start over</button></div>'
      :'<div class="slot" id="slot"></div><div class="pool" id="pool"></div><div class="acts"><button class="go" id="chk">Check the order</button><button id="rs">Start over</button><button id="ans" hidden>Show the order</button></div>')+
    '<div id="out" aria-live="polite"></div><div id="tip" aria-live="polite"></div><div id="fin"></div>';
   if(l.m){const r=mount($('exv'),l.m==='html'?l.x:l.g);if(l.m==='dom')runDom(r,l.x)}
   $('back').onclick=()=>go('');
-  const step=()=>{$('tr').style.width=(l.li+(qd+td)/2)/6*100+'%';if(!(qd&&td)){if(td)$('fin').innerHTML='<p class="tip">Task done. Answer the quick question above to finish the level.</p>';return}
+  const step=()=>{$('tr').style.width=(l.li+(qd+td)/2)/6*100+'%';if(!(qd&&td)){if(td)$('fin').innerHTML='<p class="tip do">Task done. Now answer the quick question above to finish the level.</p>';return}
     if(!live)return;live=false;const again=S.done[i],v=peek?1:2;S.done[i]=Math.max(again||0,v);
     if(S.last!==day()){S.streak=streak()+1;S.last=day()}keep();push();home();won(i,again,peek)};
   quiz($('qz'),l.q,i,()=>{qd=true;step()});
@@ -269,10 +340,10 @@ function level(i){
   }
 }
 function won(i,again,peek){
-  const l=L[i],end=i===N-1,full=next()<0,pt=(l.boss?50:30)/(peek?2:1);
+  const l=L[i],end=i===N-1,gift=l.li===5||campDone(l.ci+1)?[HAT,GEAR,PET].flatMap(t=>Object.values(t)).filter(x=>x[1]===l.ci+1&&campDone(x[1])).map(x=>x[0].toLowerCase()):[],full=next()<0,pt=(l.boss?50:30)/(peek?2:1);
   $('winp').setAttribute('href',l.boss?'#yeti':'#kid');
   $('wh').textContent=full&&!again?'You reached the summit':l.boss?'The yeti steps aside':['Level done','Good climbing','Solid step','Up you go','Well done'][l.li];
-  $('wt').textContent=(again?'You have done this one before, so the points stay the same.':pt+' points. You are now at '+(Object.keys(S.done).length*100).toLocaleString()+' m.')+(full&&!again?' You have worked through the ideas that professionals use. The next step is to build something of your own, however small, and put it online.':l.boss&&!end?' Next camp: '+CAMPS[l.ci+1].n+'.':'');
+  $('wt').textContent=(again?'You have done this one before, so the points stay the same.':pt+' points. You are now at '+(Object.keys(S.done).length*100).toLocaleString()+' m.')+(full&&!again?' You have worked through the ideas that professionals use. The next step is to build something of your own, however small, and put it online.':l.boss&&!end?' Next camp: '+CAMPS[l.ci+1].n+'.':'')+(gift.length&&!again?' New for your character: '+gift.join(' and ')+'.':'');
   $('wn').hidden=end;$('wn').onclick=()=>{$('win').close();go('level-'+(i+2))};$('wm').onclick=()=>{$('win').close();go('')};
   setTimeout(()=>{if(location.hash==='#level-'+(i+1))$('win').showModal()},650);
 }
@@ -289,13 +360,14 @@ function practice(){
     $('back').onclick=()=>go('')};show();
 }
 function route(){
-  const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice';
+  const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='character';
   if($('win').open)$('win').close();$('home').hidden=on;P.hidden=!on;if(!on)P.innerHTML='';
-  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(on)level(i);else home();
+  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='character')character();else if(on)level(i);else home();
   if(!h.startsWith('camp-'))scrollTo(0,0);
 }
 addEventListener('hashchange',route);
-const boot=d=>{if(d&&d.done){Object.assign(S,d);keep()}route();link()};
+const boot=d=>{if(d&&d.done){Object.assign(S,d);keep()}dress();route();link();
+  $('lb').style.width='70%';Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,2500))]).then(()=>{$('lb').style.width='100%';setTimeout(()=>{$('load').classList.add('off');setTimeout(()=>$('load').remove(),400)},Math.max(300,1700-(performance.now()-window.__t0)))})};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
