@@ -15,6 +15,7 @@ Progress is saved in the browser you play in. With Google sign-in switched on, p
 - `index.html`: the game itself (the map, the editor, the code runner and the look)
 - `lessons.js`: every lesson, question and task. Edit this file to change or add to the levels
 - `config.js`: the settings that switch on Google sign-in
+- `remind/`: calendar files for the practice reminder, one for each time
 - `firestore.rules`: the rules that keep each player's saved progress private
 
 ## Switching on Google sign-in

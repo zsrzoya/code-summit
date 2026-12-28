@@ -68,7 +68,7 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
   <svg class="wx" id="wx" viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><svg class="far" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 12 12 22 21 34 9 47 22 60 11 72 20 86 7 100 18V40H0z" fill="var(--far,#e9a94a)"/><path d="M0 32 15 21 30 31 48 23 66 32 82 19 100 29V40H0z" fill="var(--mid,#4f9a92)"/></svg>
   <div class="in">
    <div class="hud"><span><b id="alt">0</b> m</span><span class="cn"><i class="coin"></i><b id="pts">0</b> coins</span><span><b id="str">0</b> day streak</span><button id="snd" aria-pressed="true">Sound on</button></div>
-   <div class="cols"><div><h1>Code Summit</h1><p id="next">Learn to code by climbing, one small level at a time.</p><div class="acts"><button class="go" id="start">Start climbing</button><button id="toMe">My character</button></div></div>
+   <div class="cols"><div><h1>Code Summit</h1><p id="next">Learn to code by climbing, one small level at a time.</p><p class="nudge" id="nudge" hidden></p><div class="acts"><button class="go" id="start">Start climbing</button><button id="toMe">My character</button></div></div>
    <svg id="mt" viewBox="0 0 600 570" role="img" aria-label="A mountain with a trail through 11 camps. The climber stands at your current level.">
     <defs>
      <linearGradient id="rock" x2="0" y2="1"><stop style="stop-color:var(--rk1,#2b8088)"/><stop offset="1" style="stop-color:var(--rk2,#125a66)"/></linearGradient>
@@ -88,7 +88,7 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
    </svg></div>
   </div>
  </div>
- <div class="in camps"><div class="tools"><button id="toAcc" hidden>Save my progress</button><button id="toShop">Shop</button><button id="toAch">Achievements</button><button id="toPrac">Practise old questions</button><button id="toSand">Free play editor</button></div><div id="list"></div></div>
+ <div class="in camps"><div class="tools"><button id="toAcc" hidden>Save my progress</button><button id="toShop">Shop</button><button id="toAch">Achievements</button><button id="toRem">Practice reminder</button><button id="toPrac">Practise old questions</button><button id="toSand">Free play editor</button></div><div id="list"></div></div>
 </main>
 
 <style>
@@ -136,6 +136,9 @@ dialog>svg.slide{animation:slide .9s cubic-bezier(.2,.7,.3,1)}@keyframes slide{0
 .try{position:sticky;top:66px;z-index:2;background:var(--bg);padding-bottom:10px;margin-bottom:10px}.try .stage{position:static;margin:0;height:clamp(150px,23vh,230px);border-radius:22px 22px 0 0}
 .buy{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);border-radius:0 0 22px 22px;padding:10px 14px;min-height:70px}.buy p{margin:0;font-weight:800;line-height:1.3}
 .ach{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}.ach li{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 14px}.ach svg{width:52px;height:62px;flex:none}.ach div{flex:1}.ach b{font:400 20px/1.15 "Lilita One",sans-serif}.ach p{margin:2px 0 0;font-size:15px;line-height:1.35}.ach .off svg{filter:grayscale(1);opacity:.4}.ach .pg{height:9px;border-radius:5px;background:light-dark(#0d2b3326,#ffffff26);margin-top:7px;overflow:hidden}.ach .pg i{display:block;height:100%;background:var(--red)}
+.nudge{display:block;background:#fff;color:#0d2b33;border-radius:12px;padding:10px 14px;font-weight:800;margin:0 0 14px;max-width:34ch}
+.set{display:grid;gap:14px;margin:16px 0}.set label{font-weight:800}.set select{display:block;margin-top:6px;width:min(320px,100%);min-height:50px;font:700 18px "Nunito Sans",system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}
+a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none;background:var(--soft);color:var(--ink)}a.btn.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f171d}
 #toast{position:fixed;z-index:15;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100vw - 32px));background:#0d2b33;color:#fff;border:3px solid #ffc93c;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center}
 #wa{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}#wa li{background:#ffc93c;color:#0d2b33;border-radius:12px;padding:9px 12px;font-weight:800}
 </style>
@@ -198,6 +201,17 @@ async function attach(u,D,db){
   refresh();
 }
 const why=e=>({'auth/popup-closed-by-user':'The Google window was closed before you finished. Try again when you are ready.','auth/cancelled-popup-request':'','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, then try again.','auth/network-request-failed':'There is no internet connection. Try again in a moment.','auth/unauthorized-domain':'This web address has not been added in Firebase yet.'}[e?.code]??'Sign-in did not work here. If you opened the game from your Home Screen, open it in Safari or Chrome and try there.');
+/* reminders use the phone's calendar: remind/ holds one ready-made file per time */
+function reminder(){
+  const ts=[];for(let m=360;m<=1320;m+=30)ts.push(String(m/60|0).padStart(2,'0')+String(m%60).padStart(2,'0'));
+  const nice=t=>new Date(2026,0,1,+t.slice(0,2),+t.slice(2)).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}), cur=ts.includes(S.rem?.t)?S.rem.t:'1800', kind=S.rem?.k==='weekdays'?'weekdays':'daily';
+  P.innerHTML=bar(100,'Reminder')+'<h1>Practice reminder</h1><p class="do">Pick a time, then add it to your calendar. Your phone will alert you to practise.</p><div class="set"><label>Time<select id="rt">'+ts.map(t=>'<option value="'+t+'"'+(t===cur?' selected':'')+'>'+esc(nice(t))+'</option>').join('')+'</select></label><label>Days<select id="rk"><option value="daily">Every day</option><option value="weekdays"'+(kind==='weekdays'?' selected':'')+'>Monday to Friday</option></select></label></div><div class="acts"><a class="btn go" id="ra" target="_blank" rel="noopener">Add to iPhone calendar</a><a class="btn" id="rg" target="_blank" rel="noopener">Add to Google Calendar</a></div><h2>Good to know</h2><p>On an iPhone, tap <strong>Add</strong> or <strong>Add All</strong> when the calendar opens. In Google Calendar, tap <strong>Save</strong>, and set the alert there if you want it at the exact time.</p><p>Changed your mind? Open your calendar, tap the Code Summit event and delete it, choosing all future events. Delete the old one first if you want a different time.</p>';
+  const set=()=>{const t=$('rt').value,k=$('rk').value;S.rem={t,k};keep();$('ra').href='remind/'+k+'-'+t+'.ics';
+    const d=new Date();d.setDate(d.getDate()+1);while(k==='weekdays'&&(d.getDay()===0||d.getDay()===6))d.setDate(d.getDate()+1);
+    const p=n=>String(n).padStart(2,'0'),base=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T',e=t.slice(0,2)+p(+t.slice(2)+10),q=new URLSearchParams({action:'TEMPLATE',text:'Code Summit: climb one level',details:'A few minutes keeps your streak going. https://zsrzoya.github.io/code-summit/',dates:base+t+'00/'+base+e+'00',recur:'RRULE:'+(k==='daily'?'FREQ=DAILY':'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR')});
+    try{q.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone)}catch{}$('rg').href='https://calendar.google.com/calendar/render?'+q};
+  $('rt').onchange=set;$('rk').onchange=set;set();$('back').onclick=()=>go('');
+}
 function account(){
   const n=Object.keys(S.done).length;
   P.innerHTML=bar(100,'Account')+(me?'<h1>You are signed in</h1><p class="do">'+esc(me.email||me.displayName||'Google account')+'</p><p>Your levels, coins, achievements and character are saved to your account. Sign in on any phone or computer to carry on from here.</p><div class="acts"><button class="go" id="out1">Sign out</button><button id="del">Delete my account</button></div>'
@@ -429,6 +443,7 @@ function home(){
   const nx=next(),me=S.name?S.name+', ':'',at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
   $('alt').textContent=(cnt*100).toLocaleString();$('pts').textContent=coins().toLocaleString();$('str').textContent=streak();
   $('toAcc').hidden=!CFG;$('toAcc').textContent=me?'My account':'Save my progress with Google';
+  const late=S.last&&S.last!==day()&&nx>=0;$('nudge').hidden=!late;if(late)$('nudge').textContent=streak()?'You have not climbed yet today. One level keeps your '+streak()+' day streak.':'Welcome back. One level today starts a new streak.';
   $('snd').textContent=S.mute?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!S.mute);
   $('next').textContent=nx<0?'You climbed all 6,600 metres. Any level is open to replay.':cnt?(me?me+'your next level is ':'Your next level is ')+l.t+', at '+CAMPS[l.ci].n+'.':'Learn to code from nothing. Climb 11 camps, one small level at a time.';
   $('start').textContent=nx<0?'Replay the last ridge':cnt?'Keep climbing':'Start climbing';
@@ -440,7 +455,7 @@ function home(){
 const go=h=>{if(location.hash==='#'+h||(!h&&!location.hash))route();else location.hash=h};
 $('list').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go('level-'+(+b.dataset.l+1))};
 $('flags').onclick=e=>{const b=e.target.closest('[data-c]');if(b)$('camp-'+(+b.dataset.c+1)).scrollIntoView({behavior:'smooth'})};
-$('toAcc').onclick=()=>{note='';go('account')};$('toShop').onclick=()=>go('shop');$('toAch').onclick=()=>go('achievements');$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
+$('toAcc').onclick=()=>{note='';go('account')};$('toRem').onclick=()=>go('reminder');$('toShop').onclick=()=>go('shop');$('toAch').onclick=()=>go('achievements');$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
 $('snd').onclick=()=>{S.mute=!S.mute;keep();home();beep(520)};
 
 /* editor */
@@ -534,9 +549,9 @@ function practice(){
     $('back').onclick=()=>go('')};show();
 }
 function route(){
-  dress();const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='character'||h==='shop'||h==='achievements'||(h==='account'&&!!CFG);
+  dress();const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='character'||h==='shop'||h==='achievements'||h==='reminder'||(h==='account'&&!!CFG);
   if($('win').open)$('win').close();$('home').hidden=on;P.hidden=!on;if(!on)P.innerHTML='';
-  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='character')character();else if(h==='shop')shop();else if(h==='account')account();else if(h==='achievements')achievements();else if(on)level(i);else home();
+  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='character')character();else if(h==='shop')shop();else if(h==='account')account();else if(h==='reminder')reminder();else if(h==='achievements')achievements();else if(on)level(i);else home();
   if(!h.startsWith('camp-'))scrollTo(0,0);
 }
 addEventListener('hashchange',route);
