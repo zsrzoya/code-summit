@@ -99,7 +99,7 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
    </svg></div>
   </div>
  </div>
- <div class="in camps"><div class="tools"><button id="toInst" hidden>Install the app</button><button id="toAcc" hidden>Save my progress</button><button id="toShop">Shop</button><button id="toAch">Achievements</button><button id="toTut">How to play</button><button id="toRem">Practice reminder</button><button id="toPrac">Practise old questions</button><button id="toSand">Free play editor</button></div><div id="list"></div></div>
+ <div class="in camps"><div class="tools"><button id="toInst" hidden>Install the app</button><button id="toAcc" hidden>Save my progress</button><button id="toShop">Shop</button><button id="toAch">Achievements</button><button id="toTut">How to play</button><button id="toVid">Help videos</button><button id="toRem">Practice reminder</button><button id="toPrac">Practise old questions</button><button id="toSand">Free play editor</button></div><div id="list"></div></div>
 </main>
 
 <style>
@@ -155,6 +155,7 @@ dialog>svg.slide{animation:slide .9s cubic-bezier(.2,.7,.3,1)}@keyframes slide{0
 .tnav{position:sticky;bottom:0;background:var(--bg);padding:12px 0 max(12px,env(safe-area-inset-bottom));display:flex;gap:10px}.tnav button{flex:1;min-height:54px;font-size:18px}.tl{list-style:none;padding:0;margin:0;display:grid;gap:10px}.tl li{background:var(--soft);border-radius:16px;padding:12px 14px;line-height:1.4}.tl b{display:inline-block;background:var(--red);color:#fff;border-radius:9px;padding:3px 10px;margin-bottom:4px}.tl b.g{background:var(--sun);color:#0d2b33}
 .tip.out{background:#ffc93c;color:#0d2b33;margin:0 0 16px}.tip.out p{margin-bottom:10px}.tip.out button{background:#fff;color:#0d2b33}
 .mus{display:inline-grid;place-items:center;width:46px;padding:0!important}.mus svg{width:22px;height:22px}.mus[aria-pressed=true] .sl{display:none}.mus[aria-pressed=false]{opacity:.75}
+.film{display:block;width:min(340px,100%);aspect-ratio:9/16;border-radius:20px;background:#ffc02e;margin:0 auto 10px}
 .steps{list-style:none;counter-reset:s;margin:18px 0;padding:0;display:grid;gap:10px}.steps li{counter-increment:s;display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 14px;font-weight:700;font-size:18px;line-height:1.35}.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;font:400 20px/1 "Lilita One",sans-serif}.steps svg{width:34px;height:34px;flex:none;margin-left:auto}
 .set{display:grid;gap:14px;margin:16px 0}.set label{font-weight:800}.set select{display:block;margin-top:6px;width:min(320px,100%);min-height:50px;font:700 18px "Nunito Sans",system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}
 a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none;background:var(--soft);color:var(--ink)}a.btn.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f171d}
@@ -168,7 +169,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.13';
+window.VERSION='2026-12-28.14';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -250,7 +251,7 @@ function install(done){
   if(done||APP())body='<h1>The app is installed</h1><p class="do">Look for the mountain icon on your device.</p>';
   else if(INAPP)body='<h1>Open it in your browser first</h1><p class="do">You are inside another app, which can not install the game or use Google login.</p>'+ol([['Tap <b>Copy the link</b> below'],['Open <b>'+(IOS?'Safari':'Chrome')+'</b>'],['Paste the link in the address bar and open it'],['Tap <b>Install the app</b> on the map']]);
   else if(offer)body='<h1>Install the app</h1><p class="do">Get Code Summit with its own icon and a full screen.</p><button class="go" id="inow">Install now</button>';
-  else if(IOS)body='<h1>Install on your '+(/iPhone|iPod/.test(UA)?'iPhone':'iPad')+'</h1><p class="do">Follow these steps in this browser.</p>'+ol([['Tap the <b>Share</b> button. If you do not see it, tap <b>...</b> first',share],['Scroll down and tap <b>Add to Home Screen</b>',plus],['Leave <b>Open as Web App</b> on, if you see it'],['Tap <b>Add</b>']]);
+  else if(IOS)body='<h1>Install on your '+(/iPhone|iPod/.test(UA)?'iPhone':'iPad')+'</h1><p class="do">Follow these steps in this browser.</p>'+ol([['Tap the <b>Share</b> button. If you do not see it, tap <b>...</b> first',share],['Scroll down and tap <b>Add to Home Screen</b>',plus],['Leave <b>Open as Web App</b> on, if you see it'],['Tap <b>Add</b>']])+'<h2>Watch how</h2>'+film('install-video','How to save Code Summit as an app on iPhone');
   else if(DROID)body='<h1>Install on your phone</h1><p class="do">These steps work in Chrome.</p>'+ol([['Tap the <b>three dots</b> at the top right',vdots],['Tap <b>Add to Home screen</b> or <b>Install app</b>',plus],['Tap <b>Install</b> or <b>Add</b>']]);
   else body='<h1>Install the app</h1><p class="do">It works best on a phone. Send yourself the link and open it there.</p><p>On a computer, Chrome and Edge show a small install button at the right end of the address bar.</p>';
   P.innerHTML=bar(100,'Install')+body+(!done&&!APP()&&!INAPP?'<h2>Keep your progress</h2><p>The app can start with its own fresh save. Log in here and in the app, and your levels and coins will follow you.</p>':'')+'<h2>Share the game</h2><div class="acts">'+(navigator.share&&!INAPP?'<button class="go" id="shr">Share with a friend</button>':'')+'<button id="cpy">Copy the link</button></div><p id="msg" class="tip do" role="status" hidden></p>';
@@ -301,8 +302,8 @@ function wire(say){
   .catch(()=>{if(!bs[0].isConnected)return;say('Accounts could not load. Check your internet connection, then tap a button to try again.');bs.forEach(b=>{b.disabled=false;b.onclick=()=>{say('');bs.forEach(x=>x.disabled=true);wire(say)}})});
 }
 function welcome(){
-  P.innerHTML='<div class="hello">'+banner(0,'<h1>Welcome to Code Summit</h1><p class="do">Learn to code from nothing by climbing a mountain.</p>')+'<svg class="hi" viewBox="-6 -10 84 100" aria-hidden="true">'+kid(look())+'</svg></div><h2>New here?</h2><p class="do">Create an account to save your levels, coins and character.</p>'+PAIR+'<p id="msg" class="tip do" role="status" hidden></p><p class="gnote">With Google, you use your Gmail or any Google account, so there is no new password to remember.</p><div class="acts"><button id="guest">Play without an account</button></div><p class="small">You can create an account later. Until then, your progress is kept only on this device.</p>';
-  $('guest').onclick=()=>{S.welcomed=1;keep();go('')};
+  P.innerHTML='<div class="hello">'+banner(0,'<h1>Welcome to Code Summit</h1><p class="do">Learn to code from nothing by climbing a mountain.</p>')+'<svg class="hi" viewBox="-6 -10 84 100" aria-hidden="true">'+kid(look())+'</svg></div><h2>New here?</h2><p class="do">Create an account to save your levels, coins and character.</p>'+PAIR+'<p id="msg" class="tip do" role="status" hidden></p><p class="gnote">With Google, you use your Gmail or any Google account, so there is no new password to remember.</p><div class="acts"><button id="guest">Play without an account</button><button id="wv">Watch how it works</button></div><p class="small">You can create an account later. Until then, your progress is kept only on this device.</p>';
+  $('wv').onclick=()=>go('videos');$('guest').onclick=()=>{S.welcomed=1;keep();go('')};
   wire(t=>{if($('msg')){$('msg').textContent=t;$('msg').hidden=!t}});
 }
 function account(){
@@ -341,9 +342,9 @@ function bar8(c,out,t,n,mood){
 }
 function mixer(c,to){const m=c.createGain(),lp=c.createBiquadFilter(),d=c.createDelay(1),fb=c.createGain();lp.type='lowpass';lp.frequency.value=2600;d.delayTime.value=.34;fb.gain.value=.26;m.connect(lp);lp.connect(to);lp.connect(d);d.connect(fb);fb.connect(d);fb.connect(to);return m}
 /*END*/
-let mus=null;const musicOn=()=>S.music??!S.mute;
+let mus=null,hush=false;const musicOn=()=>S.music??!S.mute;
 function music(){
-  const want=musicOn()&&!document.hidden;
+  const want=musicOn()&&!document.hidden&&!hush;
   if(!want){if(mus){clearInterval(mus.id);const g=mus.g,t=ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.4);setTimeout(()=>g.disconnect(),700);mus=null}return}
   if(mus)return;
   try{const c=audio(),g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(1.3,c.currentTime+2.500);g.connect(c.destination);const m=mixer(c,g);
@@ -359,6 +360,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest?.('.mus')){S.music=!musicOn();keep();document.querySelectorAll('.mus').forEach(x=>x.setAttribute('aria-pressed',musicOn()))}
   music();
 },true);
+/* the music rests while a video plays */
+for(const n of ['play','pause','ended'])document.addEventListener(n,e=>{if(e.target.tagName==='VIDEO'){hush=n==='play';if(ac)music()}},true);
 document.addEventListener('visibilitychange',()=>{if(ac){music();if(document.hidden)setTimeout(()=>{if(document.hidden)ac.suspend?.()},500);else{ac.resume?.();music()}}});
 
 /* text helpers */
@@ -587,7 +590,7 @@ function home(){
 const go=h=>{if(location.hash==='#'+h||(!h&&!location.hash))route();else location.hash=h};
 $('list').onclick=e=>{const b=e.target.closest('[data-l]');if(b)go('level-'+(+b.dataset.l+1))};
 $('flags').onclick=e=>{const b=e.target.closest('[data-c]');if(b)$('camp-'+(+b.dataset.c+1)).scrollIntoView({behavior:'smooth'})};
-$('toAcc').onclick=()=>{note='';go('account')};$('toTut').onclick=()=>go('tutorial');$('toRem').onclick=()=>go('reminder');$('toInst').onclick=()=>go('install');$('toShop').onclick=()=>go('shop');$('toAch').onclick=()=>go('achievements');$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
+$('toAcc').onclick=()=>{note='';go('account')};$('toTut').onclick=()=>go('tutorial');$('toVid').onclick=()=>go('videos');$('toRem').onclick=()=>go('reminder');$('toInst').onclick=()=>go('install');$('toShop').onclick=()=>go('shop');$('toAch').onclick=()=>go('achievements');$('toMe').onclick=()=>go('character');$('climber').style.cursor='pointer';$('climber').onclick=()=>go('character');$('start').onclick=()=>!S.look&&next()===0?go('character'):go('level-'+(next()<0?N:next()+1));$('toSand').onclick=()=>go('sandbox');$('toPrac').onclick=()=>go('practice');
 $('snd').onclick=()=>{S.mute=!S.mute;keep();home();tick()};
 
 /* editor */
@@ -674,6 +677,11 @@ function sandbox(){
   $('chk').onclick=async()=>{const r=await run(ed.get(),[],300);bump('free');tell(award());if($('out'))$('out').innerHTML=result(r.o,r.e)};
 }
 /* a hands-on tour, shown to new players before level 1 */
+const film=(id,label)=>'<video class="film" controls playsinline preload="none" poster="'+id+'.jpg" src="'+id+'.mp4" aria-label="'+label+'"></video>';
+function videos(){
+  P.innerHTML=bar(100,'Videos')+'<h1>Help videos</h1><p class="do">Tap a video to watch it. Both have a voice and big captions.</p><h2>How to use Code Summit</h2><p>Sign up, log in, find everything and play a level. 2 minutes.</p>'+film('tour-video','How to use Code Summit')+(CFG?'<h2>Save it as an app on iPhone</h2><p>Every tap, step by step, in Safari. 30 seconds.</p>'+film('install-video','How to save Code Summit as an app on iPhone'):'')+'<h2>Prefer to try it yourself?</h2><div class="acts"><button class="go" id="vt">Open the tutorial</button></div><p class="small">Voice: Piper, trained on LibriTTS (CC BY 4.0).</p>';
+  $('back').onclick=()=>go('');$('vt').onclick=()=>go('tutorial');
+}
 function tutorial(){
   let n=0;const nx=next(),first=!Object.keys(S.done).length&&!S.st.tut;
   const T=[
@@ -698,9 +706,9 @@ function practice(){
     $('back').onclick=()=>go('')};show();
 }
 function route(){
-  dress();const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='tutorial'||h==='character'||h==='shop'||h==='achievements'||h==='reminder'||(h==='install'&&!!CFG)||(h==='account'&&!!CFG);
+  hush=false;dress();const h=location.hash.slice(1),m=/^level-(\d+)$/.exec(h),i=m?m[1]-1:-1,on=(i>=0&&i<N)||h==='sandbox'||h==='practice'||h==='tutorial'||h==='videos'||h==='character'||h==='shop'||h==='achievements'||h==='reminder'||(h==='install'&&!!CFG)||(h==='account'&&!!CFG);
   if($('win').open)$('win').close();const hi=!on&&h===''&&fresh();$('home').hidden=on||hi;P.hidden=!on&&!hi;if(!on&&!hi)P.innerHTML='';if(hi){home();welcome();scrollTo(0,0);return}
-  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='tutorial')tutorial();else if(h==='character')character();else if(h==='shop')shop();else if(h==='account')account();else if(h==='reminder')reminder();else if(h==='install')install();else if(h==='achievements')achievements();else if(on)level(i);else home();
+  if(h==='sandbox')sandbox();else if(h==='practice')practice();else if(h==='tutorial')tutorial();else if(h==='videos')videos();else if(h==='character')character();else if(h==='shop')shop();else if(h==='account')account();else if(h==='reminder')reminder();else if(h==='install')install();else if(h==='achievements')achievements();else if(on)level(i);else home();
   if(!h.startsWith('camp-'))scrollTo(0,0);
 }
 addEventListener('hashchange',route);
