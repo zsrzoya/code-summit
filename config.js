@@ -9,3 +9,7 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "426575538425",
   appId: "1:426575538425:web:9b14497d655756f6341a28"
 };
+
+// Lets people use any email and a password as well as Google.
+// Turn this on only after enabling Email/Password in Firebase, under Authentication, Sign-in method.
+window.EMAIL_LOGIN = false;
