@@ -168,7 +168,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.12';
+window.VERSION='2026-12-28.13';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -571,13 +571,13 @@ const earned=()=>Object.keys(S.done).reduce((s,k)=>s+(L[k]?(L[k].boss?50:30)/(S.
 const coins=()=>Math.max(0,earned()+(S.bonus||0)+ACH.reduce((n,a)=>n+(S.ach[a[0]]?a[3]:0),0)-Object.keys(S.owned).reduce((n,k)=>n+(PRICE[k]||0),0));
 function home(){
   dress();const sc=SC[now()];if($('wx').dataset.c!==String(now())){$('wx').dataset.c=now();$('wx').innerHTML=WX[sc[6]]();$('cel').innerHTML=CEL[sc[5]];$('deco').innerHTML=DECO[sc[7]]()}
-  const nx=next(),me=S.name?S.name+', ':'',at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
+  const nx=next(),nick=S.name?S.name+', ':'',at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
   $('alt').textContent=(cnt*100).toLocaleString();$('pts').textContent=coins().toLocaleString();$('str').textContent=streak();
   $('toInst').hidden=!CFG;$('toInst').textContent=APP()?'Share the game':'Install the app';$('toAcc').hidden=!CFG;$('toAcc').textContent=me?'My account':'Create an account or log in';
   document.querySelectorAll('.hud .mus').forEach(x=>{x.innerHTML=NOTE;x.setAttribute('aria-pressed',musicOn())});
   const late=S.last&&S.last!==day()&&nx>=0;$('nudge').hidden=!late;if(late)$('nudge').textContent=streak()?'You have not climbed yet today. One level keeps your '+streak()+' day streak.':'Welcome back. One level today starts a new streak.';
   $('snd').textContent=S.mute?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!S.mute);
-  $('next').textContent=nx<0?'You climbed all 6,600 metres. Any level is open to replay.':cnt?(me?me+'your next level is ':'Your next level is ')+l.t+', at '+CAMPS[l.ci].n+'.':'Learn to code from nothing. Climb 11 camps, one small level at a time.';
+  $('next').textContent=nx<0?'You climbed all 6,600 metres. Any level is open to replay.':cnt?(nick?nick+'your next level is ':'Your next level is ')+l.t+', at '+CAMPS[l.ci].n+'.':'Learn to code from nothing. Climb 11 camps, one small level at a time.';
   $('start').textContent=nx<0?'Replay the last ridge':cnt?'Keep climbing':'Start climbing';
   const a=stop[l.ci],b=stop[l.ci+1]??LEN,pos=nx<0?LEN:l.ci===10?stop[9]+(LEN-stop[9])*(.5+l.li/12):a+(b-a)*l.li/6, p=$('trod').getPointAtLength(pos);
   $('trod').style.strokeDasharray=pos+' 9999';$('climber').style.transform='translate('+p.x+'px,'+p.y+'px)';
