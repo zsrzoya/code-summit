@@ -156,6 +156,7 @@ dialog>svg.slide{animation:slide .9s cubic-bezier(.2,.7,.3,1)}@keyframes slide{0
 .tip.out{background:#ffc93c;color:#0d2b33;margin:0 0 16px}.tip.out p{margin-bottom:10px}.tip.out button{background:#fff;color:#0d2b33}
 .mus{display:inline-grid;place-items:center;width:46px;padding:0!important}.mus svg{width:22px;height:22px}.mus[aria-pressed=true] .sl{display:none}.mus[aria-pressed=false]{opacity:.75}
 .film{display:block;width:min(340px,100%);aspect-ratio:9/16;border-radius:20px;background:#ffc02e;margin:0 auto 10px}
+.hint .ht{display:block;font:400 21px/1.2 "Lilita One",sans-serif;margin-bottom:4px}.hint p{margin:0 0 4px;font-weight:700;line-height:1.45}.hint pre{margin:8px 0 12px;font-size:16px}.hint pre:last-child{margin-bottom:4px}
 .steps{list-style:none;counter-reset:s;margin:18px 0;padding:0;display:grid;gap:10px}.steps li{counter-increment:s;display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 14px;font-weight:700;font-size:18px;line-height:1.35}.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;font:400 20px/1 "Lilita One",sans-serif}.steps svg{width:34px;height:34px;flex:none;margin-left:auto}
 .set{display:grid;gap:14px;margin:16px 0}.set label{font-weight:800}.set select{display:block;margin-top:6px;width:min(320px,100%);min-height:50px;font:700 18px "Nunito Sans",system-ui,sans-serif;padding:8px 12px;border-radius:12px;border:2px solid var(--mute);background:var(--bg);color:var(--ink)}
 a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:12px;font-weight:800;text-decoration:none;background:var(--soft);color:var(--ink)}a.btn.go{background:var(--red);color:#fff;box-shadow:0 4px 0 #8f171d}
@@ -169,7 +170,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.16';
+window.VERSION='2026-12-28.17';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -185,7 +186,7 @@ window.VERSION='2026-12-28.16';
 }
 </script>
 <script src="config.js?v=7"></script>
-<script src="lessons.js?v=5"></script>
+<script src="lessons.js?v=6"></script>
 <script>
 {
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -631,6 +632,16 @@ function quiz(box,q,seed,done){
     else{first=false;b.className='w';sfx('wrong');say.innerHTML='<p class="tip">Not that one. Have another look and try again.</p>'}}
 }
 
+/* a hint: words, with each run of "> " lines as a box of code that never breaks in the middle */
+const hint=h=>h.split(/((?:^> .*\n?)+)/m).filter(x=>x.trim()).map(x=>/^> /.test(x)?'<pre>'+paint(x.replace(/^> /gm,'').trimEnd())+'</pre>':'<p>'+md(x.trim())+'</p>').join('');
+/* spots common slips in code that runs but gives the wrong answer */
+function slip(code){
+  const L=code.split('\n'),made=[...code.matchAll(/\b(?:let|const)\s+(\w+)/g)].map(m=>m[1]);
+  for(let i=0;i<L.length;i++){const m=/^\s*(\w+)\s*([-+*\/])\s*(\w+)\s*;?\s*$/.exec(L[i]),before=(L[i-1]||';').trim();
+    if(m&&made.includes(m[1])&&/[;{})]$|^$/.test(before))return ['Line '+(i+1)+' does the sum, but then the computer forgets the answer. Tell it to keep the answer in '+m[1]+':',m[1]+' = '+L[i].trim().replace(/;?$/,';')]}
+  const q=/console\.log\(\s*(["'])(\w+)\1\s*\)/.exec(code);if(q&&made.includes(q[2]))return ['With quotes, the computer just prints the word '+q[2]+'. Take the quotes away to see what is in the box:','console.log('+q[2]+');'];
+  const e=/\b(?:if|while)\s*\(\s*(\w+)\s*=\s*([^=>][^)]*)\)/.exec(code);if(e)return ['One = puts something in a box. To ask if two things are the same, use three:',e[1]+' === '+e[2].trim()];
+}
 /* a level */
 const P=$('play');
 const bar=(w,label)=>'<div class="bar"><button id="back">Map</button><div class="track" role="img" aria-label="'+label+'"><i id="tr" style="width:'+w+'%"></i></div><span class="sub">'+label+'</span>'+mbtn()+'</div>';
@@ -655,7 +666,7 @@ function level(i){
     if(!left){sfx('pass');td=true;step()}else{sfx('wrong');if(tries>=2)$('ans').hidden=false}};
   if(c){
     const ed=editor($('ed'),'code-'+(i+1),c.s);
-    $('hint').onclick=()=>{$('tip').innerHTML='<p class="tip"><b>Hint.</b> '+esc(c.h)+'</p>'};
+    $('hint').onclick=()=>{$('tip').innerHTML='<div class="tip hint"><b class="ht">Hint</b>'+hint(c.h)+'</div>'};
     $('ans').onclick=()=>{if(!td)peek=true;$('tip').innerHTML='<div class="tip"><b>One way to do it.</b> Read it line by line, then type it yourself. This level now gives half the coins.<pre>'+paint(c.a)+'</pre></div>'};
     $('rs').onclick=()=>{ed.set(c.s);$('out').innerHTML='';$('tip').innerHTML=''};
     $('chk').onclick=async()=>{const b=$('chk'),code=ed.get();b.disabled=true;let r,html;
@@ -666,7 +677,7 @@ function level(i){
         const m=mount($('mine'),l.m==='html'?code:c.g);if(l.m==='dom'&&!e)runDom(m,code);
       }else{const x=await run(code,c.k,c.w);if(!b.isConnected)return;r=x.r;if(!x.e&&!x.z)x.e={n:'Note',m:'A return outside a function ended your program early.',l:0};if(x.e)r=r.map(()=>false);$('out').innerHTML=result(x.o,x.e)+list(r);
         /* right lines, but with extra ones around them: say so, as a red cross alone is confusing */
-        if(!x.e&&!r.every(Boolean)){const w=(await run(c.a,[],c.w)).o;if(!b.isConnected)return;let at=0;for(const y of x.o)if(at<w.length&&y===w[at])at++;if(w.length&&at===w.length&&x.o.length>w.length)$('out').insertAdjacentHTML('beforeend','<p class="tip do">So close! The right answer is there, but your code prints extra lines too. Delete the lines you do not need, then run it again.</p>')}}
+        if(!x.e&&!r.every(Boolean)){const w=(await run(c.a,[],c.w)).o;if(!b.isConnected)return;let at=0;for(const y of x.o)if(at<w.length&&y===w[at])at++;if(w.length&&at===w.length&&x.o.length>w.length)$('out').insertAdjacentHTML('beforeend','<p class="tip do">So close! The right answer is there, but your code prints extra lines too. Delete the lines you do not need, then run it again.</p>');else{const m=slip(code);if(m)$('out').insertAdjacentHTML('beforeend','<div class="tip hint"><b class="ht">Almost!</b><p>'+esc(m[0])+'</p><pre>'+paint(m[1])+'</pre></div>')}}}
       b.disabled=false;if(r.every(Boolean))$('tip').innerHTML='';after(r.filter(v=>!v).length,r.length)};
   }else{
     const all=mix(o.l,i+5);if(all.join()===o.l.join())all.reverse();let pick=[];
