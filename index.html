@@ -169,7 +169,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.15';
+window.VERSION='2026-12-28.16';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -185,7 +185,7 @@ window.VERSION='2026-12-28.15';
 }
 </script>
 <script src="config.js?v=7"></script>
-<script src="lessons.js?v=4"></script>
+<script src="lessons.js?v=5"></script>
 <script>
 {
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -664,7 +664,9 @@ function level(i){
         const root=mount(t,l.m==='html'?code:c.g),e=l.m==='dom'?runDom(root,code):null;r=c.k.map(k=>{try{return !e&&!!k[1](root)}catch{return false}});t.remove();
         $('out').innerHTML='<p class="lab">Your page</p><div class="view" id="mine"></div>'+(e?'<p class="tip err" style="white-space:pre-line">'+esc(explain(e))+'</p>':'')+list(r);
         const m=mount($('mine'),l.m==='html'?code:c.g);if(l.m==='dom'&&!e)runDom(m,code);
-      }else{const x=await run(code,c.k,c.w);if(!b.isConnected)return;r=x.r;if(!x.e&&!x.z)x.e={n:'Note',m:'A return outside a function ended your program early.',l:0};if(x.e)r=r.map(()=>false);$('out').innerHTML=result(x.o,x.e)+list(r)}
+      }else{const x=await run(code,c.k,c.w);if(!b.isConnected)return;r=x.r;if(!x.e&&!x.z)x.e={n:'Note',m:'A return outside a function ended your program early.',l:0};if(x.e)r=r.map(()=>false);$('out').innerHTML=result(x.o,x.e)+list(r);
+        /* right lines, but with extra ones around them: say so, as a red cross alone is confusing */
+        if(!x.e&&!r.every(Boolean)){const w=(await run(c.a,[],c.w)).o;if(!b.isConnected)return;let at=0;for(const y of x.o)if(at<w.length&&y===w[at])at++;if(w.length&&at===w.length&&x.o.length>w.length)$('out').insertAdjacentHTML('beforeend','<p class="tip do">So close! The right answer is there, but your code prints extra lines too. Delete the lines you do not need, then run it again.</p>')}}
       b.disabled=false;if(r.every(Boolean))$('tip').innerHTML='';after(r.filter(v=>!v).length,r.length)};
   }else{
     const all=mix(o.l,i+5);if(all.join()===o.l.join())all.reverse();let pick=[];
