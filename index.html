@@ -169,7 +169,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.14';
+window.VERSION='2026-12-28.15';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -326,6 +326,20 @@ function account(){
 let ac;const audio=()=>{if(!ac){try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}ac=new (window.AudioContext||window.webkitAudioContext)()}if(ac.state!=='running')ac.resume?.().catch?.(()=>{});return ac};
 const beep=(...f)=>{if(S.mute)return;try{const c=audio();f.forEach((h,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.22)})}catch{}};
 const tick=()=>{if(S.mute)return;try{const c=audio(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type='triangle';o.frequency.setValueAtTime(1250,t);o.frequency.exponentialRampToValueAtTime(420,t+.045);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.07)}catch{}};
+/*SFX*/
+/* one sound per moment. Each note: [frequency, start, length, loudness, wave, frequency to slide to] */
+const chord=(fs,t,len,v,w='triangle')=>fs.map(f=>[f,t,len,v,w]);
+const FX={
+ right:[[784,0,.16,.16,'triangle'],[1175,.09,.34,.17,'triangle'],[2350,.09,.3,.035,'sine']],
+ wrong:[[330,0,.17,.17,'triangle',300],[233,.17,.34,.19,'triangle',185],[116,.17,.3,.1,'sine',92]],
+ pass:[[523,0,.14,.13,'triangle'],[659,.08,.14,.13,'triangle'],[784,.16,.14,.13,'triangle'],...chord([1047,1319,1568],.24,.6,.075),[523,.24,.5,.08,'sine']],
+ level:[...chord([523,659,784],0,.28,.075),...chord([698,880,1047],.2,.28,.075),...chord([784,988,1175,1568],.4,.95,.07),[196,.4,.7,.12,'sine']],
+ boss:[[90,0,.2,.32,'sine',45],[90,.2,.2,.32,'sine',45],[90,.4,.3,.36,'sine',40],...chord([392,494],.4,.2,.08),...chord([523,659],.6,.2,.085),...chord([659,784],.8,.2,.085),...chord([784,1047,1319],1,1.300,.085),[131,1,1.200,.15,'sine'],...[1568,2093,2637].map((f,i)=>[f,1.200+i*.09,.6,.04,'sine'])],
+ unlock:[...[523,587,659,784,880,1047,1175,1319,1568].map((f,i)=>[f,i*.045,.22,.075,'triangle']),...chord([1047,1319,1568,2093],.44,1.100,.055),...[2637,3136,2637,3520].map((f,i)=>[f,.5+i*.1,.35,.03,'sine'])],
+ buy:[[1760,0,.07,.07,'triangle'],[2217,.03,.08,.07,'triangle'],[1760,.12,.07,.06,'triangle'],...chord([1661,2489,3322],.2,.55,.045),[880,.2,.25,.06,'sine']]};
+function sound(c,out,name,at){for(const [f,t,len,v,w,to] of FX[name]){const o=c.createOscillator(),g=c.createGain(),s=at+t;o.type=w;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+len);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+len);o.connect(g).connect(out);o.start(s);o.stop(s+len+.02)}}
+/*SFXEND*/
+const sfx=(name,wait=0)=>{if(S.mute)return;try{const c=audio();sound(c,c.destination,name,c.currentTime+.01+wait);if(mus&&['level','boss','unlock'].includes(name)){const g=mus.g.gain,t=c.currentTime+wait;g.setTargetAtTime(.45,t,.08);g.setTargetAtTime(1.3,t+1.400,.5)}}catch{}};
 /*MUSIC*/
 /* an original 8-bar tune, written as scale steps. Each camp has its own key and speed, and layers come and go */
 const MAJ=[0,2,4,5,7,9,11], MOODS=[[60,88],[65,84],[62,84],[57,76],[63,72],[58,68],[57,74],[62,90],[64,74],[65,78],[58,70]];
@@ -531,7 +545,7 @@ const ACH=[
  ['prac','Good memory','Finish 5 practice rounds',50,5,stat('prac')],['free','Experimenter','Run your own code 5 times in free play',30,5,stat('free')],
  ['style','New look','Change your character',20,1,stat('style')],['buy1','First purchase','Buy something in the shop',20,1,()=>Object.keys(S.owned).length],['buy8','Collector','Own 8 things from the shop',100,8,()=>Object.keys(S.owned).length]];
 const award=()=>{S.st.best=Math.max(S.st.best||0,streak());const got=ACH.filter(a=>!S.ach[a[0]]&&a[5]()>=a[4]);got.forEach(a=>S.ach[a[0]]=1);if(got.length){keep();push();$('pts').textContent=coins().toLocaleString()}return got};
-let tt;const tell=got=>{if(!got.length)return;$('toast').textContent=got.length===1?'Achievement: '+got[0][1]+'. +'+got[0][3]+' coins':got.length+' achievements unlocked. +'+got.reduce((n,a)=>n+a[3],0)+' coins';$('toast').hidden=false;beep(659,784,1047);clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000)};
+let tt;const tell=(got,wait=0)=>{if(!got.length)return;$('toast').textContent=got.length===1?'Achievement: '+got[0][1]+'. +'+got[0][3]+' coins':got.length+' achievements unlocked. +'+got.reduce((n,a)=>n+a[3],0)+' coins';$('toast').hidden=false;sfx('unlock',wait);clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000)};
 const bump=k=>{S.st[k]=(S.st[k]||0)+1;keep()};
 function achievements(){
   const n=ACH.filter(a=>S.ach[a[0]]).length;
@@ -544,7 +558,7 @@ function shop(){
   const draw=()=>{const o=look(),t=sel?{...o,[sel[0]]:sel[1]}:o;$('me').innerHTML=kid(t);sky(t.sky);$('bal').textContent=coins().toLocaleString();
     if(!sel)$('buy').innerHTML='<p>Pick something to try on.</p>';
     else{const [k,v]=sel,x=TABLE[k][v],own=has(k,v),short=x[2]-coins(),on=o[k]===v;$('buy').innerHTML='<p>'+x[0]+'<br>'+(own?(on?'You are using this now':'You own this'):short>0?'You need '+short+' more coins':x[2]+' coins')+'</p><button class="go" id="b"'+(on||(!own&&short>0)?' hidden':'')+'>'+(own?'Use it':'Buy')+'</button>';
-      $('b').onclick=()=>{if(!has(k,v)){if(coins()<x[2])return;S.owned[k+':'+v]=1;beep(784,988,1319)}S.look={...look(),[k]:v};keep();push();dress();tell(award());draw()}}
+      $('b').onclick=()=>{let paid=0;if(!has(k,v)){if(coins()<x[2])return;S.owned[k+':'+v]=1;sfx('buy');paid=1}S.look={...look(),[k]:v};keep();push();dress();tell(award(),paid?.7:0);draw()}}
     P.querySelectorAll('.pick').forEach(b=>{const k=b.dataset.k,had=b.contains(document.activeElement)&&document.activeElement.dataset.v;b.innerHTML=Object.entries(TABLE[k]).filter(([,x])=>x[2]).map(([v,x])=>'<button class="it" data-v="'+v+'" aria-pressed="'+(!!sel&&sel[0]===k&&sel[1]===v)+'">'+thumb(k,v,o)+x[0]+'<small>'+(has(k,v)?'Owned':x[2]+' coins')+'</small></button>').join('');if(had)b.querySelector('[data-v="'+had+'"]')?.focus()})};draw();
   P.querySelectorAll('.pick').forEach(b=>b.onclick=e=>{const x=e.target.closest('button');if(x){sel=[b.dataset.k,x.dataset.v];beep(660);draw()}});
   $('back').onclick=()=>go('');
@@ -613,8 +627,8 @@ function quiz(box,q,seed,done){
   box.innerHTML='<p class="ask">'+md(q[0])+'</p><div class="opt">'+mix([1,2,3].filter(i=>i<q.length-1),seed).map(i=>'<button data-i="'+i+'">'+esc(q[i])+'</button>').join('')+'</div><div aria-live="polite"></div>';
   const say=box.lastElementChild;let first=true,over=false;
   box.querySelector('.opt').onclick=e=>{const b=e.target.closest('button');if(!b||over)return;
-    if(b.dataset.i==='1'){over=true;b.className='r';beep(523,784);say.innerHTML='<p class="tip"><b>Right.</b> '+md(q.at(-1))+'</p>';done(first)}
-    else{first=false;b.className='w';beep(196);say.innerHTML='<p class="tip">Not that one. Have another look and try again.</p>'}}
+    if(b.dataset.i==='1'){over=true;b.className='r';sfx('right');say.innerHTML='<p class="tip"><b>Right.</b> '+md(q.at(-1))+'</p>';done(first)}
+    else{first=false;b.className='w';sfx('wrong');say.innerHTML='<p class="tip">Not that one. Have another look and try again.</p>'}}
 }
 
 /* a level */
@@ -638,7 +652,7 @@ function level(i){
   quiz($('qz'),l.q,i,f=>{qd=true;if(f&&!S.done[i])bump('quiz');step()});
   const list=r=>'<ul class="chk">'+c.k.map((k,j)=>'<li class="'+(r[j]?'y':'n')+'">'+(r[j]?pic.ok:pic.no)+'<span>'+esc(k[0])+'</span></li>').join('')+'</ul>';
   const after=(left,all)=>{tries++;if(!left&&tries===1&&!peek&&!S.done[i])bump('clean');if(l.boss){$('hp').style.width=left/all*100+'%';const y=$('yt');y.classList.remove('hit');void y.getBoundingClientRect();if(left<all)y.classList.add('hit')}
-    if(!left){beep(523,659,784,1047);td=true;step()}else{beep(220,196);if(tries>=2)$('ans').hidden=false}};
+    if(!left){sfx('pass');td=true;step()}else{sfx('wrong');if(tries>=2)$('ans').hidden=false}};
   if(c){
     const ed=editor($('ed'),'code-'+(i+1),c.s);
     $('hint').onclick=()=>{$('tip').innerHTML='<p class="tip"><b>Hint.</b> '+esc(c.h)+'</p>'};
@@ -669,7 +683,7 @@ function won(i,again,peek,got){
   $('wh').textContent=full&&!again?'You reached the summit':l.boss?'The yeti steps aside':['Level done','Good climbing','Solid step','Up you go','Well done'][l.li];
   $('wt').textContent=(again?'You have done this one before, so there are no new coins.':'You earned '+pt+' coins. You are now at '+(Object.keys(S.done).length*100).toLocaleString()+' m.')+(full&&!again?' You have worked through the ideas that professionals use. The next step is to build something of your own, however small, and put it online.':l.boss&&!end?' Next camp: '+CAMPS[l.ci+1].n+', with new scenery.':'')+(gift.length&&!again?' New for your character: '+gift.join(' and ')+'.':'');
   $('wn').hidden=end;$('wn').onclick=()=>{$('win').close();go('level-'+(i+2))};$('wm').onclick=()=>{$('win').close();go('')};
-  setTimeout(()=>{if(location.hash==='#level-'+(i+1))$('win').showModal()},650);
+  setTimeout(()=>{if(location.hash!=='#level-'+(i+1))return;$('win').showModal();sfx(l.boss?'boss':'level');if(got.length||(gift.length&&!again))sfx('unlock',l.boss?1.700:1)},650);
 }
 function sandbox(){
   P.innerHTML=bar(100,'Free play')+'<h1>Free play</h1><p>Write any JavaScript you like. Nothing here is checked, and nothing can break.</p><div id="ed"></div><div class="acts"><button class="go" id="chk">Run</button><button id="rs">Clear</button></div><div id="out" aria-live="polite"></div>';
