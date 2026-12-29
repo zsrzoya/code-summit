@@ -78,7 +78,7 @@ p code,li code,button code{background:var(--soft);padding:1px 5px;border-radius:
  <div class="hero">
   <svg class="wx" id="wx" viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><svg class="far" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24 12 12 22 21 34 9 47 22 60 11 72 20 86 7 100 18V40H0z" fill="var(--far,#e9a94a)"/><path d="M0 32 15 21 30 31 48 23 66 32 82 19 100 29V40H0z" fill="var(--mid,#4f9a92)"/></svg>
   <div class="in">
-   <div class="hud"><span><b id="alt">0</b> m</span><span class="cn"><i class="coin"></i><b id="pts">0</b> coins</span><span><b id="str">0</b> day streak</span><span class="snds"><button class="mus" aria-pressed="true" aria-label="Music"></button><button id="snd" aria-pressed="true">Sound on</button></span></div>
+   <div class="hud"><span><b id="alt">0</b> m</span><span class="cn"><i class="coin"></i><b id="pts">0</b> coins</span><span id="stk" class="stk"><i class="fire"><svg viewBox="0 0 60 70" aria-hidden="true"><g class="f1"><path class="t1" d="M12 60C0 44 6 32 10 20Q15 28 18 30L26 58z"/><path class="t2" d="M48 60C61 45 54 34 51 24Q46 31 42 33L34 58z"/><path class="t3" d="M30 68C10 68 4 54 9 42 13 32 24 24 27 3 38 12 38 22 44 30 51 38 56 46 51 56 47 65 39 68 30 68z"/></g><g class="f2"><path d="M30 68C15 68 10 57 14 47 18 38 27 33 29 17 37 24 37 32 42 38 48 45 50 51 46 58 42 65 37 68 30 68z"/></g><g class="f3"><path d="M30 68C19 68 15 60 18 52 21 45 28 42 30 32 35 37 36 42 40 46 44 51 45 56 42 61 39 66 35 68 30 68z"/></g><circle class="sp" cx="17" cy="26" r="2.2"/><circle class="sp" cx="43" cy="24" r="1.8"/><circle class="sp" cx="31" cy="12" r="2"/></svg><b id="str">0</b></i>day streak</span><span class="snds"><button class="mus" aria-pressed="true" aria-label="Music"></button><button id="snd" aria-pressed="true">Sound on</button></span></div>
    <div class="cols"><div><h1>Code Summit</h1><p id="next">Learn to code by climbing, one small level at a time.</p><p class="nudge" id="nudge" hidden></p><div class="acts"><button class="go" id="start">Start climbing</button><button id="toMe">My character</button></div></div>
    <svg id="mt" viewBox="0 0 600 570" role="img" aria-label="A mountain with a trail through 11 camps. The climber stands at your current level.">
     <defs>
@@ -142,6 +142,11 @@ dialog>svg{overflow:visible;margin-top:26px}
 .drift{animation:drift 26s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(46px)}}
 .scn{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(var(--sky1),var(--sky2));color:var(--hi);padding:20px 20px 104px;margin-bottom:18px}.scn .far{height:52%}.scn .dc{position:absolute;left:0;bottom:0;width:100%;height:96px;overflow:visible}.scn h1,.scn .sub{position:relative;color:inherit;margin:0}
 dialog>svg.slide{animation:slide .9s cubic-bezier(.2,.7,.3,1)}@keyframes slide{0%{transform:translate(-240px,-90px) rotate(18deg)}75%{transform:translate(14px,0) rotate(-6deg)}}
+.stk{display:inline-flex;align-items:center;gap:6px}.fire{position:relative;display:block;font-style:normal;width:var(--f,50px);height:calc(var(--f,50px)*1.17)}.fire svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:50% 100%}.fire b{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#5a1206}
+.fire g,.fire path{transform-box:view-box;transform-origin:30px 68px}.f1{fill:#e3261f;animation:fl1 1.100s infinite alternate ease-in-out}.f2{fill:#ff8a1c;animation:fl2 .8s infinite alternate ease-in-out}.f3{fill:#ffe67a;animation:fl1 .6s infinite alternate-reverse ease-in-out}.t1{animation:tg .7s infinite alternate ease-in-out}.t2{animation:tg .9s -.4s infinite alternate-reverse ease-in-out}
+@keyframes fl1{0%{transform:scale(1,.93) skewX(-4deg)}50%{transform:scale(.95,1.07) skewX(3deg)}100%{transform:scale(1.03,.98) skewX(5deg)}}@keyframes fl2{0%{transform:scale(.97,1.06) skewX(5deg)}45%{transform:scale(1.04,.92) skewX(-2deg)}100%{transform:scale(.96,1.09) skewX(-6deg)}}@keyframes tg{from{transform:scaleY(.8) skewX(5deg)}to{transform:scaleY(1.14) skewX(-5deg)}}
+.sp{fill:#ff7a1c;animation:sp 1.500s infinite ease-out}.sp:nth-of-type(2){animation-delay:-.6s}.sp:nth-of-type(3){animation-delay:-1.100s}@keyframes sp{from{transform:translateY(14px);opacity:1}to{transform:translate(4px,-20px);opacity:0}}
+.stk.low svg{transform:scale(.94,.78)}.stk.low .sp,.stk.out .sp{display:none}.stk.out{--f:40px!important}.stk.out svg *{animation:none}.stk.out .f1{fill:#7d8d92}.stk.out .f2{fill:#a9b6ba}.stk.out .f3{fill:#e3eaea}.stk.out b{color:#26303a}
 .coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:#ffc93c;border:3px solid #b87400;box-shadow:inset -3px 0 0 #eaa21a;vertical-align:-4px;margin-right:6px}.hud .coin{background:#fff0a8}
 .pick .it .sky{display:block;height:64px;border-radius:9px;margin:3px 3px 6px}.pick .it small{display:block;font-size:14px;font-weight:700;color:var(--mute)}
 .try{position:sticky;top:66px;z-index:2;background:var(--bg);padding-bottom:10px;margin-bottom:10px}.try .stage{position:static;margin:0;height:clamp(150px,23vh,230px);border-radius:22px 22px 0 0}
@@ -198,7 +203,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-28.18';
+window.VERSION='2026-12-29.1';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -622,7 +627,7 @@ const coins=()=>Math.max(0,earned()+(S.bonus||0)+ACH.reduce((n,a)=>n+(S.ach[a[0]
 function home(){
   dress();const sc=SC[now()];if($('wx').dataset.c!==String(now())){$('wx').dataset.c=now();$('wx').innerHTML=WX[sc[6]]();$('cel').innerHTML=CEL[sc[5]];$('deco').innerHTML=DECO[sc[7]]()}
   const nx=next(),nick=S.name?S.name+', ':'',at=nx<0?N-1:nx,cnt=Object.keys(S.done).length,l=L[at];
-  $('alt').textContent=(cnt*100).toLocaleString();$('pts').textContent=coins().toLocaleString();$('str').textContent=streak();
+  $('alt').textContent=(cnt*100).toLocaleString();$('pts').textContent=coins().toLocaleString();{const n=streak(),k=$('stk');$('str').textContent=n;k.className='stk'+(n?S.last===day()?'':' low':' out');k.style.setProperty('--f',(n>=30?66:n>=7?60:n>=3?55:50)+'px')}
   $('toInst').hidden=!CFG;$('toInst').textContent=APP()?'Share the game':'Install the app';$('toAcc').hidden=!CFG;$('toAcc').textContent=me?'My account':'Create an account or log in';
   document.querySelectorAll('.hud .mus').forEach(x=>{x.innerHTML=NOTE;x.setAttribute('aria-pressed',musicOn())});
   const late=S.last&&S.last!==day()&&nx>=0;$('nudge').hidden=!late;if(late)$('nudge').textContent=streak()?'You have not climbed yet today. One level keeps your '+streak()+' day streak.':'Welcome back. One level today starts a new streak.';
