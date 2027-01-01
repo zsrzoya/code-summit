@@ -203,7 +203,7 @@ a.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;b
 <script>
 /* Phones can hold on to an old copy of the page. This asks the website for its version and swaps in the new one.
    Change VERSION with every release. */
-window.VERSION='2026-12-29.1';
+window.VERSION='2027-01-01.1';
 {
   const live=/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);let last=0;
   const check=async()=>{
@@ -441,6 +441,7 @@ function explain(e){
   else if(/not a function/.test(m))t='You are calling something that is not a function. Check the name before the round brackets.';
   else if(/already been declared|duplicate/i.test(m))t='That name was already made. Use let or const only the first time.';
   else if(/catch|end of input|missing \)|Unexpected (token|end|identifier|keyword|string)|Invalid or unexpected|Expected|unterminated/i.test(m)&&e.n==='SyntaxError')t='The code is not complete. Look on this line and the one above for a missing quote, comma or bracket.';
+  if(e.n==='SyntaxError'&&(!m.trim()||/^script error\.?$/i.test(m)))return at+'The computer could not read this code. Look for a spelling mistake, or a missing quote, comma or bracket.';
   return at+e.n+': '+(/'catch'/.test(m)?'a curly bracket is not closed, or there is one too many':m)+(t?'\n'+t:'');
 }
 /* page tasks: the player's page lives in a shadow root */
@@ -680,6 +681,64 @@ function slip(code){
   const q=/console\.log\(\s*(["'])(\w+)\1\s*\)/.exec(code);if(q&&made.includes(q[2]))return ['With quotes, the computer just prints the word '+q[2]+'. Take the quotes away to see what is in the box:','console.log('+q[2]+');'];
   const e=/\b(?:if|while)\s*\(\s*(\w+)\s*=\s*([^=>][^)]*)\)/.exec(code);if(e)return ['One = puts something in a box. To ask if two things are the same, use three:',e[1]+' === '+e[2].trim()];
 }
+/* how many letters are different between two words */
+/* code that stopped with an error: find the small typing mistakes and say them in plain words. Returns [words, code] pairs */
+const near=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));return d[a.length][b.length]};
+const WORDS='push pop shift unshift map filter reduce find includes join split slice sort reverse toUpperCase toLowerCase trim forEach toFixed then catch addEventListener querySelector querySelectorAll parse stringify floor ceil round random max min keys values entries has get set add delete concat indexOf startsWith endsWith replace repeat'.split(' '), NAMES=['console','document','Math','JSON','Object','Array','Promise','Map','Set','Number','String','setTimeout','true','false','null','undefined','return','else','let','const','function'];
+const close=(w,list)=>{let best=null,d=9;for(const x of list){if(x===w)return null;const n=x.toLowerCase()===w.toLowerCase()?0:near(w,x);if(n<d){d=n;best=x}}return d<=(w.length<4?1:2)&&d<Math.max(w.length-1,1)?best:null};
+function typos(code,err){
+  const L=code.split('\n'),found=[],say=(a,b)=>found.push([a,b]);
+  const made=new Set([...code.matchAll(/\b(?:let|const|class|function)\s+(\w+)/g)].map(m=>m[1]));
+  L.forEach((t,i)=>{
+    const k=/^\s*(?:}\s*)?(If|Else|Let|Const|For|While|Function|Return)\b/.exec(t);if(k&&!made.has(k[1]))say('Line '+(i+1)+' says '+k[1]+' with a capital letter. Use small letters:',k[1].toLowerCase());
+    const c=/(?:^|[^\w.])([A-Za-z]+)\s*\.\s*([A-Za-z]+)\s*\(/.exec(t);if(c&&!made.has(c[1])){const a=c[1]!=='console'&&near(c[1].toLowerCase(),'console')<3,b=c[2]!=='log'&&(a||c[1]==='console')&&(near(c[2].toLowerCase(),'log')<2||[...c[2].toLowerCase()].sort().join('')==='glo');
+      if(a||b)say('Line '+(i+1)+' says '+c[1]+'.'+c[2]+'. Check the spelling. It should be:','console.log')}
+  });
+  /* walk through the code, skipping words in quotes and comments, and pair up the brackets */
+  const open=[],pair={')':'(',']':'[','}':'{'},shut={'(':')','[':']','{':'}'};let bad=null,quote=null;
+  for(let i=0,n=1;i<code.length&&!bad&&!quote;i++){const ch=code[i];
+    if(ch==='\n')n++;else if(ch==='/'&&code[i+1]==='/'){while(i+1<code.length&&code[i+1]!=='\n')i++}
+    else if('"\'`'.includes(ch)){const from=n;let j=i+1;for(;j<code.length&&code[j]!==ch&&(ch==='`'||code[j]!=='\n');j++){if(code[j]==='\\')j++;else if(code[j]==='\n')n++}
+      if(code[j]!==ch)quote=[from,ch];else i=j}
+    else if(shut[ch])open.push([ch,n]);else if(pair[ch]){const o=open.pop();if(!o)bad=['extra',ch,n];else if(o[0]!==pair[ch])bad=['swap',ch,n,o]}}
+  if(quote)say('Line '+quote[0]+' opens a quote but does not close it. Put this at the end of the words:',quote[1]);
+  else if(bad?.[0]==='extra')say('Line '+bad[2]+' has one '+bad[1]+' too many. Take this out:',bad[1]);
+  else if(bad)say('Line '+bad[3][1]+' opens a '+bad[3][0]+' but nothing closes it. '+(bad[3][1]===bad[2]?'Before the '+bad[1]+', add:':'Close it on that line with:'),shut[bad[3][0]]);
+  else if(open.length){const o=open[open.length-1];let z=L.length;while(z>1&&!L[z-1].trim())z--;
+    if(open.length>1&&o[0]==='{'&&o[1]===z&&/(^|[;}])\s*{\s*$/.test(L[z-1]))say('The last { on line '+z+' is the wrong way round. { opens a block and } closes it. Change that last { to:','}');
+    else say('Line '+o[1]+' opens a '+o[0]+' but nothing closes it. '+(o[0]==='{'?'At the very end, on a new line, add:':'Close it with:'),shut[o[0]])}
+  /* the computer named a word it does not know: suggest the nearest one that exists */
+  if(err&&!found.length){const at=err.l>0?'Line '+err.l:'Your code',n=/(?:variable: |^)([A-Za-z_$][\w$]*)(?: is not defined|$)/.exec(err.m||'')?.[1],f=/\.([A-Za-z]+) is not a function/.exec(err.m||'')?.[1],args=[...code.matchAll(/\(([\w\s,]*)\)\s*(?:=>|{)/g)].flatMap(m=>m[1].split(',').map(x=>x.trim())).filter(Boolean);
+    if(err.n==='ReferenceError'&&n){const c=close(n,[...made,...args,...NAMES]);if(c)say(at+' says '+n+', but there is nothing with that name. Did you mean:',c);else if(new RegExp('console\\.log\\(\\s*'+n+'\\s*\\)').test(code))say('If '+n+' is a word to print, it needs quotes around it:','console.log("'+n+'");')}
+    else if(f){const c=close(f,[...WORDS,...made]);if(c)say(at+' says .'+f+'. Check the spelling. Did you mean:','.'+c)}}
+  return found.slice(0,3);
+}
+/* the same kind of help for web pages: tags, quotes and CSS */
+function pageTypos(code){
+  const found=[],say=(a,b)=>found.push([a,b]),at=i=>code.slice(0,i).split('\n').length,VOID=['img','br','hr','input','meta','link'],KNOWN=['h1','h2','h3','p','a','button','div','span','style','ul','ol','li','img','input','section','header','footer','main','nav','strong','em','label','form'];
+  const html=code.replace(/<!--[\s\S]*?-->/g,m=>m.replace(/[^\n]/g,' ')).replace(/(<style[^>]*>)([\s\S]*?)(?=<\/style|$)/gi,(m,a,b)=>a+b.replace(/[^\n]/g,' '));
+  for(const m of html.matchAll(/<[^<>]*(?=<|$)/g)){say('Line '+at(m.index)+' has a tag that is not finished. Every tag ends with:','>');break}
+  for(const m of html.matchAll(/<[a-z][^<>]*>/gi))if((m[0].match(/"/g)||[]).length%2){say('Line '+at(m.index)+' opens a quote inside a tag but does not close it. Add another:','"');break}
+  const open=[];for(const m of html.matchAll(/<(\/?)([a-z][a-z0-9]*)\b[^<>]*>/gi)){const t=m[2].toLowerCase(),n=at(m.index);
+    if(!m[1]&&!KNOWN.includes(t)){const c=close(t,KNOWN);if(c&&t.length>2){say('Line '+n+' has a tag called '+t+'. Check the spelling. Did you mean:','<'+c+'>');open.length=0;break}}
+    if(VOID.includes(t))continue;if(!m[1]){open.push([t,n]);continue}
+    const o=open.pop();if(!o){say('Line '+n+' closes '+t+', but it was never opened. Put this before it:','<'+t+'>');break}
+    if(o[0]!==t){say('Line '+o[1]+' opens '+o[0]+' but does not close it. After its words, add:','</'+o[0]+'>');open.length=0;break}}
+  if(open.length&&!found.length){const o=open[open.length-1];say('Line '+o[1]+' opens '+o[0]+' but does not close it. After its words, add:','</'+o[0]+'>')}
+  for(const m of code.matchAll(/<style[^>]*>([\s\S]*?)(?:<\/style|$)/gi)){const from=m.index+m[0].indexOf(m[1]),css=m[1].replace(/\/\*[\s\S]*?\*\//g,x=>x.replace(/[^\n]/g,' '));const a=(css.match(/{/g)||[]).length,b=(css.match(/}/g)||[]).length;
+    if(a!==b){say(a>b?'Your CSS opens a { but does not close it. Close the rule with:':'Your CSS has a } too many, or a { is missing. Each rule starts with:',a>b?'}':'{');continue}
+    for(const k of css.matchAll(/{([^{}]*)}/g)){let p=from+k.index+1;for(const d of k[1].split(';')){const t=d.trim(),n=at(p+d.search(/\S|$/));p+=d.length+1;if(!t)continue;
+      const q=/^([\w-]+)\s*:\s*([\s\S]+)$/.exec(t);if(!q)say('Line '+n+' of your CSS needs a colon between the name and the value, like this:','color: red;');
+      else if(q[2].includes(':'))say('Line '+n+' of your CSS is missing something at the end. Add:',';');
+      else if(!CSS.supports(q[1],q[2])){if(CSS.supports(q[1],'inherit'))say('Line '+n+': the computer does not understand the value '+q[2]+'. Check the spelling, and give sizes px, like this:',q[1]+': '+(/^\d+$/.test(q[2])?q[2]+'px':/color|background/.test(q[1])?'red':'...')+';');else say('Line '+n+': CSS does not know '+q[1]+'. Check the spelling. '+(close(q[1],PROPS)?'Did you mean:':'For example:'),close(q[1],PROPS)||'color')}}}}
+  return found.slice(0,3);
+}
+const PROPS=['color','background','padding','margin','display','gap','border','border-radius','font-size','width','height','text-align'];
+/* it ran, but the answer is not right: point at the first line that is nearly the same */
+const tidy=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
+function nearly(got,want){for(let i=0;i<Math.min(got.length,want.length);i++)if(got[i]!==want[i]){if(tidy(got[i])&&tidy(got[i])===tidy(want[i]))return ['Nearly! Your code printed '+(got[i].trim()===got[i]?got[i]:'"'+got[i]+'"')+'. Check the capital letters, spaces and dots. It should be exactly:',want[i]];return null}return null}
+const keepGoing=t=>'<p class="tip do">'+(t||'Good news: your code runs! The answer is just not right yet. Look at the red crosses, then tap Hint if you are stuck.')+'</p>';
+const typoBox=(code,err,page)=>{const t=page?pageTypos(code):typos(code,err);return t.length?'<div class="tip hint"><b class="ht">'+(t.length>1?'Almost! '+t.length+' small things to fix':'Almost! Just 1 small thing to fix')+'</b>'+t.map(x=>'<p>'+esc(x[0])+'</p><pre>'+paint(x[1])+'</pre>').join('')+'</div>':''};
 /* a level */
 const P=$('play');
 const bar=(w,label)=>'<div class="bar"><button id="back">Map</button><div class="track" role="img" aria-label="'+label+'"><i id="tr" style="width:'+w+'%"></i></div><span class="sub">'+label+'</span>'+mbtn()+'</div>';
@@ -707,15 +766,15 @@ function level(i){
     $('hint').onclick=()=>{$('tip').innerHTML='<div class="tip hint"><b class="ht">Hint</b>'+hint(c.h)+'</div>'};
     $('ans').onclick=()=>{if(!td)peek=true;$('tip').innerHTML='<div class="tip"><b>One way to do it.</b> Read it line by line, then type it yourself. This level now gives half the coins.<pre>'+paint(c.a)+'</pre></div>'};
     $('rs').onclick=()=>{ed.set(c.s);$('out').innerHTML='';$('tip').innerHTML=''};
-    $('chk').onclick=async()=>{const b=$('chk'),code=ed.get();b.disabled=true;let r,html;
+    $('chk').onclick=async()=>{const b=$('chk'),code=ed.get(),help=tries>0||l.m==='html'||!typos(c.s).length;b.disabled=true;let r,html;
       if(l.m){
         const t=document.createElement('div');t.style.cssText='position:absolute;left:-9999px;width:500px';t.className='view';document.body.append(t);
         const root=mount(t,l.m==='html'?code:c.g),e=l.m==='dom'?runDom(root,code):null;r=c.k.map(k=>{try{return !e&&!!k[1](root)}catch{return false}});t.remove();
-        $('out').innerHTML='<p class="lab">Your page</p><div class="view" id="mine"></div>'+(e?'<p class="tip err" style="white-space:pre-line">'+esc(explain(e))+'</p>':'')+list(r);
+        $('out').innerHTML='<p class="lab">Your page</p><div class="view" id="mine"></div>'+(e?'<p class="tip err" style="white-space:pre-line">'+esc(explain(e))+'</p>':'')+(r.every(Boolean)?'':(l.m==='html'?typoBox(code,null,true):e&&help?typoBox(code,e):'')||(e?'':keepGoing(l.m==='html'?'The page is not finished yet. Look at the red crosses, then tap Hint if you are stuck.':'')))+list(r);
         const m=mount($('mine'),l.m==='html'?code:c.g);if(l.m==='dom'&&!e)runDom(m,code);
-      }else{const x=await run(code,c.k,c.w);if(!b.isConnected)return;r=x.r;if(!x.e&&!x.z)x.e={n:'Note',m:'A return outside a function ended your program early.',l:0};if(x.e)r=r.map(()=>false);$('out').innerHTML=result(x.o,x.e)+list(r);
+      }else{const x=await run(code,c.k,c.w);if(!b.isConnected)return;r=x.r;if(!x.e&&!x.z)x.e={n:'Note',m:'A return outside a function ended your program early.',l:0};if(x.e)r=r.map(()=>false);const ty=x.e&&x.e.n!=='Stopped'&&help?typoBox(code,x.e):'';$('out').innerHTML=(ty&&x.e.n==='SyntaxError'?'':result(x.o,x.e))+ty+(x.e?.n==='SyntaxError'?'':list(r));
         /* right lines, but with extra ones around them: say so, as a red cross alone is confusing */
-        if(!x.e&&!r.every(Boolean)){const w=(await run(c.a,[],c.w)).o;if(!b.isConnected)return;let at=0;for(const y of x.o)if(at<w.length&&y===w[at])at++;if(w.length&&at===w.length&&x.o.length>w.length)$('out').insertAdjacentHTML('beforeend','<p class="tip do">So close! The right answer is there, but your code prints extra lines too. Delete the lines you do not need, then run it again.</p>');else{const m=slip(code);if(m)$('out').insertAdjacentHTML('beforeend','<div class="tip hint"><b class="ht">Almost!</b><p>'+esc(m[0])+'</p><pre>'+paint(m[1])+'</pre></div>')}}}
+        if(!x.e&&!r.every(Boolean)){const w=(await run(c.a,[],c.w)).o;if(!b.isConnected)return;let at=0;for(const y of x.o)if(at<w.length&&y===w[at])at++;if(w.length&&at===w.length&&x.o.length>w.length)$('out').insertAdjacentHTML('beforeend','<p class="tip do">So close! The right answer is there, but your code prints extra lines too. Delete the lines you do not need, then run it again.</p>');else{const m=slip(code)||nearly(x.o,w);$('out').insertAdjacentHTML('beforeend',m?'<div class="tip hint"><b class="ht">Almost!</b><p>'+esc(m[0])+'</p><pre>'+paint(m[1])+'</pre></div>':keepGoing(x.o.length?'':'Your code runs, but it does not print anything yet. Use console.log to show the answer.'))}}}
       b.disabled=false;if(r.every(Boolean))$('tip').innerHTML='';after(r.filter(v=>!v).length,r.length)};
   }else{
     const all=mix(o.l,i+5);if(all.join()===o.l.join())all.reverse();let pick=[];
